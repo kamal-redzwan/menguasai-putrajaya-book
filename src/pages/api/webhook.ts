@@ -109,29 +109,34 @@ export const POST: APIRoute = async ({ request }) => {
       ''
     ).trim();
 
-    // 1. Verify signature if X-Signature header and CHIP_PUBLIC_KEY are available
-    const signatureHeader =
-      request.headers.get('x-signature') ||
-      request.headers.get('X-Signature');
+    // 1. Every webhook must carry a valid CHIP signature; without the key or the header nothing is accepted
+    const signatureHeader = request.headers.get('x-signature');
 
-    if (signatureHeader && chipPublicKey) {
-      const isValidSignature = await verifySignature(
-        rawBody,
-        signatureHeader,
-        chipPublicKey
+    if (!chipPublicKey) {
+      console.error('[Webhook] CHIP_PUBLIC_KEY tidak ditetapkan; webhook ditolak.');
+      return new Response(
+        JSON.stringify({
+          status: 'error',
+          message: 'Konfigurasi CHIP_PUBLIC_KEY diperlukan untuk mengesahkan webhook.',
+        }),
+        {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        }
       );
-      if (!isValidSignature) {
-        return new Response(
-          JSON.stringify({
-            status: 'error',
-            message: 'Tandatangan webhook X-Signature tidak sah.',
-          }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          }
-        );
-      }
+    }
+
+    if (!signatureHeader || !(await verifySignature(rawBody, signatureHeader, chipPublicKey))) {
+      return new Response(
+        JSON.stringify({
+          status: 'error',
+          message: 'Tandatangan webhook X-Signature tidak sah.',
+        }),
+        {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        }
+      );
     }
 
     // 2. Verify brand ID if configured
