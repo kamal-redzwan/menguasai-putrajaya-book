@@ -10,94 +10,86 @@ export const prerender = false;
 /** A Book read from EmDash: its title and the price for the reader's zone, in RM. */
 type PricedBook = { title: string; priceRM: number; regionLabel: string };
 
-function enrichChipPayload(
+/**
+ * The hand-built Book Page for Siapa Akan Menguasai Putrajaya? sends no Book slug, so its prices live here on the
+ * server, matching the ones OrderSection shows, and nothing the browser sends can change them.
+ */
+function defaultBook(borneo: boolean): PricedBook {
+  return {
+    title: 'Siapa Akan Menguasai Putrajaya?',
+    priceRM: borneo ? 70 : 56,
+    regionLabel: borneo ? 'Sabah & Sarawak' : 'Semenanjung Malaysia',
+  };
+}
+
+/** A redirect the browser asked for, kept only when it points back at this site. */
+function sameOriginUrl(value: unknown, origin: string): string | undefined {
+  if (typeof value !== 'string' || !value) return undefined;
+  try {
+    const url = new URL(value, origin);
+    return url.origin === origin ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Builds the CHIP purchase from an allowlist. The product line, price, total and callback are set here; from the
+ * browser only the buyer's details, the quantity (1 to 10) and same-site redirects are kept.
+ */
+function buildChipPayload(
   body: Record<string, any>,
   brandId: string,
-  successCallback: string,
-  pricedBook?: PricedBook
+  origin: string,
+  pricedBook: PricedBook
 ): Record<string, any> {
-  const client = { ...(body.client || {}) } as Record<string, any>;
-  const purchase = { ...(body.purchase || {}) } as Record<string, any>;
-  const rawProducts = Array.isArray(purchase.products) ? purchase.products : [];
+  const rawClient = (body.client || {}) as Record<string, any>;
+  const rawPurchase = (body.purchase || {}) as Record<string, any>;
+  const rawProducts = Array.isArray(rawPurchase.products) ? rawPurchase.products : [];
 
-  const fullName = String(
-    client.full_name || client.name || body.full_name || ''
-  ).trim();
-  const email = String(client.email || body.email || '').trim();
-  const phone = String(
-    client.phone || client.phone_number || body.phone || ''
-  ).trim();
-  const rawAddress = String(
-    client.shipping_street_address ||
-      client.street_address ||
-      client.shipping_address ||
-      body.shipping_address ||
-      ''
-  ).trim();
-  const cleanAddress = rawAddress.replace(/\s+/g, ' ');
-  const truncatedAddress = cleanAddress.slice(0, 128);
+  const str = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
+  const fullName = str(rawClient.full_name || rawClient.name || body.full_name, 128);
+  const email = str(rawClient.email || body.email, 254);
+  const phone = str(rawClient.phone || rawClient.phone_number || body.phone, 32);
+  const cleanAddress = str(
+    rawClient.shipping_street_address ||
+      rawClient.street_address ||
+      rawClient.shipping_address ||
+      body.shipping_address,
+    2000
+  ).replace(/\s+/g, ' ');
+  const shortAddress = cleanAddress.slice(0, 128);
 
-  if (truncatedAddress) {
-    client.street_address = client.street_address || truncatedAddress;
-    client.shipping_street_address =
-      client.shipping_street_address || truncatedAddress;
+  const requested = Math.round(Number(rawProducts[0]?.quantity || 1));
+  const quantity = Number.isFinite(requested) ? Math.min(10, Math.max(1, requested)) : 1;
+  const unitPriceSen = Math.round(pricedBook.priceRM * 100);
+  const totalRM = ((unitPriceSen * quantity) / 100).toFixed(2);
+  const productName = `${pricedBook.title} (${pricedBook.regionLabel})`;
+
+  const client: Record<string, any> = { email, full_name: fullName, phone };
+  if (shortAddress) {
+    client.street_address = shortAddress;
+    client.shipping_street_address = shortAddress;
   }
 
-  const firstProduct = rawProducts[0] || {};
-  const quantity = Math.min(10, Math.max(1, Math.round(Number(firstProduct.quantity || 1))));
-  const unitPriceSen = pricedBook ? Math.round(pricedBook.priceRM * 100) : Number(firstProduct.price || 5600);
-  const totalRM = ((unitPriceSen * quantity) / 100).toFixed(2);
-
-  const productAndNotes = `${firstProduct.name || ''} ${purchase.notes || ''}`;
-  const regionLabel =
-    pricedBook?.regionLabel ??
-    (productAndNotes.includes('Sabah & Sarawak') ? 'Sabah & Sarawak' : 'Semenanjung Malaysia');
-
-  const cleanProductName = `${pricedBook?.title ?? 'Siapa Akan Menguasai Putrajaya?'} (${regionLabel})`;
-
-  // A Book from EmDash is one product line built here, so nothing the browser sent sets its name or price.
-  const products = pricedBook
-    ? [{ name: cleanProductName, price: unitPriceSen, quantity }]
-    : rawProducts.length > 0
-      ? rawProducts.map((p: any, idx: number) =>
-          idx === 0
-            ? {
-                ...p,
-                name: cleanProductName,
-              }
-            : p
-        )
-      : [
-          {
-            name: cleanProductName,
-            price: unitPriceSen,
-            quantity,
-          },
-        ];
-
-  const fullNotes = `Nama: ${fullName} | Tel: ${phone} | E-mel: ${email} | Zon: ${regionLabel} | Kuantiti: ${quantity} naskhah | Jumlah: RM${totalRM} | Alamat: ${cleanAddress}`;
-
-  purchase.products = products;
-  purchase.notes =
-    !pricedBook && purchase.notes && String(purchase.notes).includes('Alamat:')
-      ? String(purchase.notes).slice(0, 10000)
-      : fullNotes.slice(0, 10000);
+  const notes = `Nama: ${fullName} | Tel: ${phone} | E-mel: ${email} | Zon: ${pricedBook.regionLabel} | Kuantiti: ${quantity} naskhah | Jumlah: RM${totalRM} | Alamat: ${cleanAddress}`;
 
   const payload: Record<string, any> = {
-    ...body,
     brand_id: brandId,
     client,
-    purchase,
-    success_callback: successCallback,
+    purchase: {
+      currency: 'MYR',
+      products: [{ name: productName, price: unitPriceSen, quantity }],
+      notes: notes.slice(0, 10000),
+    },
+    success_callback: `${origin}/api/webhook`,
   };
+  const successRedirect = sameOriginUrl(body.success_redirect, origin);
+  const failureRedirect = sameOriginUrl(body.failure_redirect, origin);
+  if (successRedirect) payload.success_redirect = successRedirect;
+  if (failureRedirect) payload.failure_redirect = failureRedirect;
 
-  // the Book's slug and zone were for this endpoint, not for CHIP
-  delete payload.book;
-  delete payload.region;
-
-  // Leave reference unset so CHIP uses reference_generated (e.g. CH15) as the Receipt Invoice number
-  delete payload.reference;
-
+  // reference is left unset so CHIP uses reference_generated (e.g. CH15) as the Receipt Invoice number
   return payload;
 }
 
@@ -116,7 +108,8 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     const body = (await request.json()) as Record<string, any>;
 
-    let pricedBook: PricedBook | undefined;
+    const borneo = body.region === 'borneo';
+    let pricedBook = defaultBook(borneo);
     if (typeof body.book === 'string' && body.book) {
       const book = await getOrderableBook(body.book);
       if (!book) {
@@ -125,7 +118,6 @@ export const POST: APIRoute = async ({ request }) => {
           { status: 400, headers: { 'Content-Type': 'application/json' } }
         );
       }
-      const borneo = body.region === 'borneo';
       pricedBook = {
         title: book.title,
         priceRM: borneo ? book.priceSabahSarawak : book.priceSemenanjung,
@@ -141,15 +133,9 @@ export const POST: APIRoute = async ({ request }) => {
       ''
     ).trim();
 
-    const bodyBrandId =
-      typeof body.brand_id === 'string' && body.brand_id !== 'CHIP_BRAND_ID_ANDA'
-        ? body.brand_id
-        : '';
-
     const brandId = (
       (runtimeEnv.CHIP_BRAND_ID as string) ||
       (typeof __BUILD_CHIP_BRAND_ID__ !== 'undefined' ? __BUILD_CHIP_BRAND_ID__ : '') ||
-      bodyBrandId ||
       'db3280df-c2eb-48e5-bdcb-b757e269de69'
     ).trim();
 
@@ -165,12 +151,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     const origin = new URL(request.url).origin;
-    const successCallback =
-      typeof body.success_callback === 'string' && body.success_callback
-        ? body.success_callback
-        : `${origin}/api/webhook`;
-
-    const enrichedPayload = enrichChipPayload(body, brandId, successCallback, pricedBook);
+    const enrichedPayload = buildChipPayload(body, brandId, origin, pricedBook);
 
     const chipResponse = await fetch('https://gate.chip-in.asia/api/v1/purchases/', {
       method: 'POST',
