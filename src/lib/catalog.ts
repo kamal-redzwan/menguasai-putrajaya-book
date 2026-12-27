@@ -52,7 +52,7 @@ export interface ShelfBook {
 }
 
 /** Book Pages built by hand as static pages; other Books will use the standard Book Page. */
-const BOOK_PAGES: Record<string, string> = {
+export const BOOK_PAGES: Record<string, string> = {
   "menguasai-putrajaya": "/umum-politik/menguasai-putrajaya",
 };
 
@@ -171,4 +171,5 @@ export async function getCategoryShelves(): Promise<Array<Category & { upcoming:
 
 /** Placeholder Books show on every build except the production branch (Q9: never on the live site). */
 declare const __BUILD_BRANCH__: string;
-export const SHOW_PLACEHOLDERS = !["master", "main"].includes(__BUILD_BRANCH__);
+export const IS_PRODUCTION_BUILD = ["master", "main"].includes(__BUILD_BRANCH__);
+export const SHOW_PLACEHOLDERS = !IS_PRODUCTION_BUILD;

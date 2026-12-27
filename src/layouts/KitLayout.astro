@@ -6,6 +6,9 @@
 // palette: the client's own colours from the book jacket (start.mjs brand): paper #f4f1ea, navy ink #09111e,
 //       yellow #facc15. type: urbanist (the first pairing start.mjs dealt), self-hosted.
 import "@fontsource-variable/urbanist";
+import { getSiteSettings } from "emdash";
+import { PUBLIC_GA_MEASUREMENT_ID } from "astro:env/client";
+import { IS_PRODUCTION_BUILD } from "../lib/catalog";
 
 export interface Props {
   title: string;
@@ -17,15 +20,35 @@ export interface Props {
   moments?: string[];
   /** where the nav's "Tempah buku" leads; a standard Book Page points it at its own order form */
   orderHref?: string;
+  /** true for pages search engines should skip, such as the order-received page */
+  noindex?: boolean;
 }
 
-const { title, description, nav = "store", home = false, moments = [], orderHref } = Astro.props;
+const { title, description, nav = "store", home = false, moments = [], orderHref, noindex = false } = Astro.props;
 // The one Book on sale; its order form is the site's main action until a second Book is on sale.
 const BOOK = "/umum-politik/menguasai-putrajaya";
 const store = (id: string) => (home ? `#${id}` : `/#${id}`);
 const book = (id: string) => (nav === "book" ? `#${id}` : `${BOOK}#${id}`);
 const order = orderHref ?? book("tempah");
 const year = new Date().getFullYear();
+
+// Cloudflare serves prerendered pages with a trailing slash and redirects the address without one.
+const path = Astro.url.pathname.replace(/\/+$/, "");
+const canonical = new URL(Astro.isPrerendered || path === "" ? `${path}/` : path, Astro.site).href;
+const shareImage = new URL("/share.jpg", Astro.site).href;
+const hidden = noindex || !IS_PRODUCTION_BUILD;
+const gaId = IS_PRODUCTION_BUILD ? PUBLIC_GA_MEASUREMENT_ID : undefined;
+
+// Search Console and Bing check the homepage for the codes entered in the admin's SEO settings.
+let verification: { google?: string; bing?: string } = {};
+if (home && !Astro.isPrerendered) {
+  try {
+    const { seo } = await getSiteSettings();
+    verification = { google: seo?.googleVerification, bing: seo?.bingVerification };
+  } catch (error) {
+    console.error("[layout] could not read the SEO settings", error);
+  }
+}
 
 const policies = [
   { href: "/polisi-penghantaran", label: "Polisi penghantaran" },
@@ -42,10 +65,14 @@ const policies = [
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {verification.google && <meta name="google-site-verification" content={verification.google} />}
+    {verification.bing && <meta name="msvalidate.01" content={verification.bing} />}
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content="/share.jpg" />
+    <meta property="og:image" content={shareImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- no favicon until the client supplies their logo; the empty icon stops the browser asking for /favicon.ico -->
     <link rel="icon" href="data:," />
@@ -71,6 +98,17 @@ const policies = [
       }
     </style>
     <slot name="head" />
+    {gaId && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+        <script is:inline define:vars={{ gaId }}>
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag("js", new Date());
+          window.gtag("config", gaId);
+        </script>
+      </>
+    )}
     <script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
     {
       moments.length > 0 && (

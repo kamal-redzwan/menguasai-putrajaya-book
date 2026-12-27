@@ -6,6 +6,8 @@ import { d1, r2 } from '@emdash-cms/cloudflare';
 import { emdashSmtp } from 'emdash-smtp';
 
 export default defineConfig({
+  // The public address, used for canonical links, share images and the sitemap. Change it when the domain changes.
+  site: 'https://menguasai-putrajaya-book.kamal-redzwan.workers.dev',
   output: 'static',
   // EmDash keeps signed-in admin users in the Astro session. Sessions live in the R2 bucket (own folder) so the
   // Worker needs no KV namespace.
@@ -34,6 +36,7 @@ export default defineConfig({
   env: {
     schema: {
       PUBLIC_CHIP_BRAND_ID: envField.string({ context: 'client', access: 'public', optional: true }),
+      PUBLIC_GA_MEASUREMENT_ID: envField.string({ context: 'client', access: 'public', optional: true, startsWith: 'G-' }),
     },
   },
   vite: {
