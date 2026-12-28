@@ -7,7 +7,7 @@ import { emdashSmtp } from 'emdash-smtp';
 
 export default defineConfig({
   // The public address, used for canonical links, share images and the sitemap. Change it when the domain changes.
-  site: 'https://menguasai-putrajaya-book.kamal-redzwan.workers.dev',
+  site: 'https://brainwavecommunications.com.my',
   output: 'static',
   // EmDash keeps signed-in admin users in the Astro session. Sessions live in the R2 bucket (own folder) so the
   // Worker needs no KV namespace.
