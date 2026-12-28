@@ -9,11 +9,13 @@ export interface Props {
   availability: string;
   /** RM, the Semenanjung price with postage. 0 when not announced. */
   price: number;
+  /** RM, the Sabah and Sarawak price with postage */
+  priceSabahSarawak: number;
   isbn?: string;
   pages?: number;
 }
 
-const { title, author, description, cover, availability, price, isbn = "", pages } = Astro.props;
+const { title, author, description, cover, availability, price, priceSabahSarawak, isbn = "", pages } = Astro.props;
 
 const url = new URL(Astro.isPrerendered ? `${Astro.url.pathname.replace(/\/+$/, "")}/` : Astro.url.pathname, Astro.site).href;
 const isbnDigits = isbn.replace(/[^0-9Xx]/g, "");
@@ -26,6 +28,30 @@ const stock: Record<string, string> = {
   "Pre-order": "https://schema.org/PreOrder",
 };
 const forSale = availability in stock && price > 0;
+
+const days = (minValue: number, maxValue: number) => ({ "@type": "QuantitativeValue", minValue, maxValue, unitCode: "DAY" });
+
+// From /polisi-penghantaran. Google can't price Malaysian states separately, so the postage is given as an upper limit:
+// nothing more in Semenanjung, and the price difference in Sabah and Sarawak.
+const shippingDetails = {
+  "@type": "OfferShippingDetails",
+  shippingRate: { "@type": "MonetaryAmount", maxValue: Math.max(0, priceSabahSarawak - price).toFixed(2), currency: "MYR" },
+  shippingDestination: { "@type": "DefinedRegion", addressCountry: "MY" },
+  // posted in 2 to 3 working days and delivered 3 to 5 after the order; a Pre-order has no posting date yet
+  deliveryTime:
+    availability === "On sale"
+      ? { "@type": "ShippingDeliveryTime", handlingTime: days(2, 3), transitTime: days(1, 2) }
+      : undefined,
+};
+
+// From /polisi-pemulangan: no change-of-mind returns. Damaged or wrong Books are replaced or refunded within 7 days,
+// which Google has no category for; a 7-day return window would promise more than the policy does.
+const returnPolicy = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "MY",
+  returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+  merchantReturnLink: new URL("/polisi-pemulangan/", Astro.site).href,
+};
 
 const schema = {
   "@context": "https://schema.org",
@@ -50,6 +76,8 @@ const schema = {
         availability: stock[availability],
         itemCondition: "https://schema.org/NewCondition",
         seller: { "@type": "Organization", name: "Brainwave Communications" },
+        shippingDetails,
+        hasMerchantReturnPolicy: returnPolicy,
       }
     : undefined,
 };
