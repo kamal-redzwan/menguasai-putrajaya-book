@@ -1,0 +1,27 @@
+---
+// The Categories as spines on a shelf. One with Books leads to its page; an upcoming one is only a label, and shorter.
+import { categoryMood, isOrderable, type Shelf } from "../lib/catalog";
+
+export interface Props {
+  shelves: Shelf[];
+  label: string;
+}
+
+const { shelves, label } = Astro.props;
+const spines = shelves
+  .map((s) => ({ ...s, count: s.books.filter((b) => isOrderable(b.availability)).length }))
+  .sort((a, b) => Number(b.count > 0) - Number(a.count > 0));
+---
+
+<ul class="rack" aria-label={label}>
+  {spines.map((s, i) => {
+    const Tag = s.count > 0 ? "a" : "div";
+    return (
+      <li style={`--i: ${i}`}>
+        <Tag class:list={["spine", { "spine--soon": s.count === 0 }]} data-mood={categoryMood(s.slug)} href={s.count > 0 ? `/${s.slug}` : undefined}>
+          <span><b style={`--len: ${s.label.length}`}>{s.label}</b> <small>{s.count > 0 ? `${s.count} buku` : "Akan datang"}</small></span>
+        </Tag>
+      </li>
+    );
+  })}
+</ul>

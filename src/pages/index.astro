@@ -1,14 +1,15 @@
 ---
 // The Storefront homepage (GLOSSARY.md). Two Books open the page, each on its own ground; every other Book follows on
-// the sheet. Everything shown comes from EmDash.
+// the sheet, then the Categories as a shelf of spines. Everything shown comes from EmDash.
 import Baca from "../components/Baca.astro";
 import BacaData from "../components/BacaData.astro";
 import BookTile from "../components/BookTile.astro";
 import Cover from "../components/Cover.astro";
 import Price from "../components/Price.astro";
 import Questions from "../components/Questions.astro";
+import Shelf from "../components/Shelf.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { canOrder, getShelves, isOrderable, type Book } from "../lib/catalog";
+import { canOrder, getShelves, type Book } from "../lib/catalog";
 import { rm } from "../lib/format";
 
 export const prerender = false;
@@ -21,9 +22,6 @@ const sorted = [...books].sort((a, b) => rank(a) - rank(b));
 const lead = sorted.filter(canOrder).slice(0, 2);
 const rest = sorted.filter((b) => !lead.includes(b));
 const canRead = books.some((b) => b.samplePages.length > 0);
-
-const open = shelves.filter((s) => s.books.some((b) => isOrderable(b.availability)));
-const upcoming = shelves.filter((s) => !open.includes(s));
 
 // Testimonials: real readers' words with their names only (GLOSSARY.md). None yet, so the section stays hidden.
 const testimonials: Array<{ quote: string; name: string; detail: string }> = [];
@@ -38,7 +36,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
   description={`Beli buku terbitan Brainwave Communications terus dari penerbit, harga termasuk pos.${names ? ` ${names} kini dibuka untuk tempahan.` : ""}`}
   home
 >
-  <div class="home-head" data-mood="sky">
+  <div class="home-head home-head--stage" data-mood="sky">
     <div class="wrap">
       <h1>{canRead ? <>Baca dulu. <br />Kemudian baru beli.</> : <>Buku terus <br />dari penerbitnya.</>}</h1>
       <p class="lead">{canRead ? "Buka beberapa halaman sebelum membayar." : "Dijual dan dipos oleh penerbitnya di Ampang."}</p>
@@ -50,18 +48,18 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
       <section class="pair" aria-label="Buku pilihan">
         {lead.map((book) => (
           <article class="lead-book" data-mood={book.mood}>
-            <Cover book={book} sizes="(min-width: 900px) 20vw, 45vw" first />
-            <p class="lead-book__price"><Price value={book.priceSemenanjung} /></p>
-            <p class="lead-book__post">termasuk pos. Sabah &amp; Sarawak {rm(book.priceSabahSarawak)}.</p>
-            <div class="lead-book__name">
+            <Cover book={book} sizes="(min-width: 900px) 25vw, 44vw" first live />
+            <div class="lead-book__text">
+              <p class="lead-book__price"><Price value={book.priceSemenanjung} /></p>
+              <p class="lead-book__post">termasuk pos. Sabah &amp; Sarawak {rm(book.priceSabahSarawak)}.</p>
               <h2><a href={book.href}>{book.title}</a></h2>
               <p class="lead-book__hook">{book.hook}</p>
-            </div>
-            <div class="lead-book__do">
-              <a class="btn" href={book.href} aria-label={`Lihat dan tempah ${book.title}`}>Lihat &amp; tempah</a>
-              {book.samplePages.length > 0 && (
-                <button class="btn btn--line" type="button" data-baca-open={book.slug} aria-label={`Baca dulu: ${book.title}`}>Baca dulu</button>
-              )}
+              <div class="lead-book__do">
+                <a class="btn" href={book.href} aria-label={`Lihat dan tempah ${book.title}`}>Lihat &amp; tempah</a>
+                {book.samplePages.length > 0 && (
+                  <button class="btn btn--line" type="button" data-baca-open={book.slug} aria-label={`Baca dulu: ${book.title}`}>Baca dulu</button>
+                )}
+              </div>
             </div>
           </article>
         ))}
@@ -70,14 +68,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
 
     {rest.length > 0 && (
       <section aria-labelledby="semua-h">
-        <div class="wrap sheet-head">
-          <h2 id="semua-h">Lagi buku</h2>
-          {open.length > 2 && (
-            <nav class="shelves" aria-label="Kategori">
-              {open.map((s) => <a href={`/${s.slug}`}>{s.label}</a>)}
-            </nav>
-          )}
-        </div>
+        <div class="wrap sheet-head"><h2 id="semua-h">Lagi buku</h2></div>
         <ul class="sheet">
           {rest.map((book) => <li data-mood={book.mood}><BookTile book={book} /></li>)}
         </ul>
@@ -92,6 +83,13 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
     )}
   </div>
 
+  {shelves.length > 0 && (
+    <section class="racks" id="kategori" data-mood="sky" aria-labelledby="kategori-h">
+      <div class="wrap"><h2 id="kategori-h">Pilih ikut kategori</h2></div>
+      <Shelf shelves={shelves} label="Kategori" />
+    </section>
+  )}
+
   <section class="section" id="cara" aria-labelledby="cara-h">
     <div class="wrap">
       <h2 id="cara-h">Dari skrin ke tangan anda</h2>
@@ -105,17 +103,6 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
       </ol>
     </div>
   </section>
-
-  {(open.length > 0 || upcoming.length > 0) && (
-    <section class="soon" id="kategori" data-mood="sky" aria-label="Kategori">
-      <div class="wrap">
-        <p>
-          {open.length > 0 && <>Kategori: {open.map((s, i) => <>{i > 0 && ", "}<a class="link" href={`/${s.slug}`}>{s.label}</a></>)}. </>}
-          {upcoming.length > 0 && <>Akan datang: {upcoming.map((s) => s.label).join(", ")}.</>}
-        </p>
-      </div>
-    </section>
-  )}
 
   <Questions />
 

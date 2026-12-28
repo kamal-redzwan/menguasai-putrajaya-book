@@ -142,31 +142,31 @@
       "motivation-ground": {
         "role": "ground",
         "displayName": "Motivation ground",
-        "canonical": "#0b5c4a",
+        "canonical": "#2b3fd0",
         "tonalRamp": [
-          "#103d33",
-          "#0e7861",
-          "#15ac8b",
-          "#1be1b5",
-          "#4ceac7",
-          "#80f0d7",
-          "#b4f6e7",
-          "#ebfaf6"
+          "#171b35",
+          "#182476",
+          "#2131a1",
+          "#2b3fcf",
+          "#5a6add",
+          "#8994e7",
+          "#bbc2f1",
+          "#f1f2f9"
         ]
       },
       "motivation-price": {
         "role": "price",
         "displayName": "Motivation price",
-        "canonical": "#ffe08a",
+        "canonical": "#ffe25c",
         "tonalRamp": [
-          "#43340a",
-          "#876300",
-          "#c18e00",
-          "#fbb900",
-          "#ffca37",
-          "#ffd971",
-          "#ffe9ab",
-          "#fcf7e9"
+          "#3d350f",
+          "#8f7500",
+          "#c29f00",
+          "#facd00",
+          "#ffdc38",
+          "#ffe670",
+          "#fff0ad",
+          "#fbf9ef"
         ]
       },
       "children-ground": {
@@ -232,31 +232,31 @@
       "academic-ground": {
         "role": "ground",
         "displayName": "Academic ground",
-        "canonical": "#cbe8d3",
+        "canonical": "#d9d2f2",
         "tonalRamp": [
-          "#1b3121",
-          "#295d38",
-          "#3b8650",
-          "#4dae68",
-          "#74c289",
-          "#9cd3ac",
-          "#c5e5ce",
-          "#eff6f1"
+          "#1f1a33",
+          "#31206f",
+          "#432b96",
+          "#5638c2",
+          "#7d65d2",
+          "#a190df",
+          "#cac0ed",
+          "#f3f1f8"
         ]
       },
       "academic-price": {
         "role": "price",
         "displayName": "Academic price",
-        "canonical": "#10323a",
+        "canonical": "#2a1a5e",
         "tonalRamp": [
-          "#163037",
-          "#1d5b6a",
-          "#2a8297",
-          "#36aac5",
-          "#62bed4",
-          "#90d1e0",
-          "#bde4ed",
-          "#edf6f8"
+          "#1f1933",
+          "#321f70",
+          "#442a98",
+          "#5736c4",
+          "#7e63d4",
+          "#a28fe0",
+          "#cabfed",
+          "#f3f1f8"
         ]
       }
     },
@@ -392,6 +392,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "1508ec11984711ffee3f37327716d25fb884fb9c05d475859c0848f479de4f63"
+    "digest": "dc96730ae34e49877e3f0142156603249c7a7bfc225e8931089e00abe8f2457c"
   }
 }

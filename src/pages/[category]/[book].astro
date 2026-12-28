@@ -74,7 +74,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
   <section class="book" data-mood={book.mood} aria-labelledby="buku-h" data-view-item={orderable ? JSON.stringify({ slug: book.slug, title: book.title, price: book.priceSemenanjung }) : undefined}>
     <div class="wrap">
       <div class="book__cover">
-        <Cover book={book} sizes="(min-width: 900px) 28vw, 232px" linked={false} first hint />
+        <Cover book={book} sizes="(min-width: 900px) 28vw, 232px" linked={false} first live />
       </div>
       <div class="book__price">
         {orderable ? (
@@ -166,7 +166,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
 
   {others.length > 0 && (
     <section aria-labelledby="lain-h">
-      <div class="wrap sheet-head"><h2 id="lain-h">Buku lain</h2></div>
+      <div class="wrap sheet-head sheet-head--middle"><h2 id="lain-h">Buku lain</h2></div>
       <ul class="sheet">
         {others.map((b) => <li data-mood={b.mood}><BookTile book={b} /></li>)}
       </ul>

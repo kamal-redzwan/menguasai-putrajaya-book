@@ -20,27 +20,28 @@ export function normalisePhone(value: string): string | null {
   return /^0(1\d{8,9}|[3-9]\d{7,8})$/.test(digits) ? `+6${digits}` : null;
 }
 
+// In the order the fields stand on the form
 const CHECKS: Record<OrderField, (input: OrderInput) => string | undefined> = {
-  quantity: ({ quantity }) =>
-    Number.isInteger(quantity) && quantity >= 1 && quantity <= MAX_QUANTITY
+  address: ({ address }) =>
+    address.trim().length >= 12 && /\s/.test(address.trim())
       ? undefined
-      : `Pilih antara 1 hingga ${MAX_QUANTITY} naskhah.`,
+      : "Tulis alamat penuh: nombor rumah, jalan dan bandar.",
   postcode: ({ postcode }) =>
     !/^\d{5}$/.test(postcode)
       ? "Tulis poskod 5 angka, contohnya 68000."
       : lookupPostcode(postcode)
         ? undefined
         : "Poskod ini tidak dijumpai. Semak semula angkanya.",
-  address: ({ address }) =>
-    address.trim().length >= 12 && /\s/.test(address.trim())
-      ? undefined
-      : "Tulis alamat penuh: nombor rumah, jalan dan bandar.",
   name: ({ name }) => (name.trim().length >= 2 ? undefined : "Tulis nama penerima buku."),
   phone: ({ phone }) => (normalisePhone(phone) ? undefined : "Semak nombor telefon, contohnya 012-345 6789."),
   email: ({ email }) =>
     email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(email.trim())
       ? undefined
       : "Semak alamat e-mel, contohnya nama@gmail.com.",
+  quantity: ({ quantity }) =>
+    Number.isInteger(quantity) && quantity >= 1 && quantity <= MAX_QUANTITY
+      ? undefined
+      : `Pilih antara 1 hingga ${MAX_QUANTITY} naskhah.`,
 };
 
 export const ORDER_FIELDS = Object.keys(CHECKS) as OrderField[];

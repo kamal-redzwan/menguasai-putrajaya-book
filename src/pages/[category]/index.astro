@@ -3,6 +3,7 @@
 import Baca from "../../components/Baca.astro";
 import BacaData from "../../components/BacaData.astro";
 import BookTile from "../../components/BookTile.astro";
+import Shelf from "../../components/Shelf.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { getShelves, isOrderable } from "../../lib/catalog";
 
@@ -16,7 +17,7 @@ const orderable = shelf?.books.filter((b) => isOrderable(b.availability)) ?? [];
 if (!shelf || orderable.length === 0) {
   return new Response(null, { status: 404 });
 }
-const others = shelves.filter((s) => s !== shelf && s.books.some((b) => isOrderable(b.availability)));
+const others = shelves.filter((s) => s !== shelf);
 
 Astro.response.headers.set("Cache-Control", "public, max-age=60");
 ---
@@ -35,12 +36,10 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
     {shelf.books.map((book) => <li data-mood={book.mood}><BookTile book={book} heading="h2" /></li>)}
   </ul>
   {others.length > 0 && (
-    <div class="wrap section">
-      <h2>Kategori lain</h2>
-      <nav class="shelves" aria-label="Kategori lain">
-        {others.map((s) => <a href={`/${s.slug}`}>{s.label}</a>)}
-      </nav>
-    </div>
+    <section class="racks" data-mood="sky" aria-labelledby="lain-h">
+      <div class="wrap"><h2 id="lain-h">Kategori lain</h2></div>
+      <Shelf shelves={others} label="Kategori lain" />
+    </section>
   )}
   {shelf.books.map((book) => <BacaData book={book} />)}
   {shelf.books.some((b) => b.samplePages.length > 0) && <Baca />}

@@ -62,6 +62,8 @@ const CATEGORY_MOOD: Record<string, Mood> = {
   ilmiah: "academic",
 };
 
+export const categoryMood = (slug: string): Mood => CATEGORY_MOOD[slug] ?? "neutral";
+
 export interface Picture {
   /** the file as uploaded */
   src: string;
@@ -146,7 +148,7 @@ function toBook(category: Category, entry: Entry): Book {
     pages: Number.isFinite(pages) && pages > 0 ? pages : undefined,
     synopsis,
     hook: text(d.hook) || firstSentence(synopsis),
-    mood: MOODS[text(d.mood)] ?? CATEGORY_MOOD[category.slug] ?? "neutral",
+    mood: MOODS[text(d.mood)] ?? categoryMood(category.slug),
     samplePages: samplePages(d.sample_pages),
     sections: rows(d.sections)
       .map((s) => ({

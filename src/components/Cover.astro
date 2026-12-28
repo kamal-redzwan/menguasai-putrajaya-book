@@ -1,5 +1,6 @@
 ---
-// A Book's cover. It opens the sample pages when there are any, and leads to the Book Page otherwise.
+// A Book as an object you could pick up: cover, spine, page edges and back, drawn with CSS 3D so it needs no library.
+// It opens the sample pages when there are any, and leads to the Book Page otherwise.
 import { resized, type Book } from "../lib/catalog";
 
 export interface Props {
@@ -10,37 +11,57 @@ export interface Props {
   linked?: boolean;
   /** the first thing on the screen: load it now */
   first?: boolean;
-  /** lift the cover once, to show that it opens */
-  hint?: boolean;
+  /** spin on arrival, open at the first sample page, and turn in the reader's hand (src/scripts/volume.ts) */
+  live?: boolean;
 }
 
-const { book, sizes, linked = true, first = false, hint = false } = Astro.props;
-const { cover } = book;
-const opens = book.samplePages.length > 0;
+const { book, sizes, linked = true, first = false, live = false } = Astro.props;
+const { cover, samplePages } = book;
+const opens = samplePages.length > 0;
 const Tag = (opens ? "button" : linked ? "a" : "div") as "div";
 const attributes: Record<string, string | number> = opens
   ? { type: "button", "data-baca-open": book.slug, "aria-label": `Baca beberapa halaman ${book.title}` }
   : linked
-    ? { href: book.href, tabindex: -1, "aria-hidden": "true" }
+    ? { href: book.href, tabindex: -1, "aria-hidden": "true", draggable: "false" }
     : {};
 const ratio = cover?.width && cover.height ? cover.width / cover.height : 0.7;
 ---
 
-<Tag class:list={["cover", { "cover--opens": opens, "cover--hint": opens && hint }]} style={`--ratio: ${ratio.toFixed(4)}`} {...attributes}>
-  {cover ? (
-    <img
-      src={resized(cover, 640)}
-      srcset={cover.key && [320, 480, 640, 960].map((w) => `${resized(cover, w)} ${w}w`).join(", ")}
-      sizes={cover.key && sizes}
-      width={cover.width}
-      height={cover.height}
-      alt={cover.alt}
-      loading={first ? "eager" : "lazy"}
-      fetchpriority={first ? "high" : undefined}
-      decoding={first ? "sync" : "async"}
-      onerror={cover.key && `this.onerror=null;this.removeAttribute('srcset');this.src='${cover.src}'`}
-    />
-  ) : (
-    <span class="cover__blank">{book.title}</span>
-  )}
+<Tag
+  class:list={["cover", { "cover--opens": opens, "cover--live": live }]}
+  style={`--ratio: ${ratio.toFixed(4)}`}
+  data-volume={live ? "" : undefined}
+  {...attributes}
+>
+  <span class="vol">
+    <span class="vol__back" aria-hidden="true"></span>
+    <span class="vol__edge" aria-hidden="true"></span>
+    <span class="vol__head" aria-hidden="true"></span>
+    <span class="vol__spine" aria-hidden="true"><b>{book.title}</b></span>
+    <span class="vol__page" aria-hidden="true" data-page={live && opens ? samplePages[0].src : undefined}></span>
+    {live && opens && [1, 2, 3].map(() => <span class="vol__leaf" aria-hidden="true"></span>)}
+    <span class="vol__front">
+      {cover ? (
+        <img
+          src={resized(cover, 640)}
+          srcset={cover.key && [320, 480, 640, 960].map((w) => `${resized(cover, w)} ${w}w`).join(", ")}
+          sizes={cover.key && sizes}
+          width={cover.width}
+          height={cover.height}
+          alt={cover.alt}
+          draggable="false"
+          loading={first ? "eager" : "lazy"}
+          fetchpriority={first ? "high" : undefined}
+          decoding={first ? "sync" : "async"}
+          onerror={cover.key && `this.onerror=null;this.removeAttribute('srcset');this.src='${cover.src}'`}
+        />
+      ) : (
+        <span class="cover__blank">{book.title}</span>
+      )}
+    </span>
+  </span>
 </Tag>
+
+<script>
+  import "../scripts/volume";
+</script>

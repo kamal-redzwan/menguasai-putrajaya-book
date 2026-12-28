@@ -11,14 +11,14 @@ colors:
   political-price: "#ffd31a"
   romantic-ground: "#f3a58c"
   romantic-price: "#16321a"
-  motivation-ground: "#0b5c4a"
-  motivation-price: "#ffe08a"
+  motivation-ground: "#2b3fd0"
+  motivation-price: "#ffe25c"
   children-ground: "#ffcb2e"
   children-price: "#3a0f5c"
   biography-ground: "#6b1230"
   biography-price: "#ffc4b0"
-  academic-ground: "#cbe8d3"
-  academic-price: "#10323a"
+  academic-ground: "#d9d2f2"
+  academic-price: "#2a1a5e"
 typography:
   price:
     fontFamily: "Sofia Sans Extra Condensed Variable, Arial Narrow, sans-serif"
@@ -97,13 +97,17 @@ Small text is 15px or larger. Fonts are self-hosted with fontsource.
 
 Phones first. One `.wrap` of 1280px with 20px sides, 40px from 700px. Main breakpoints are 700px, 800px and 900px.
 
-**The Sheet Rule.** Books sit edge to edge with no gap, two across on phones and four on wide screens. Neighbouring colours do the separating, not cards or borders. A single Book fills the row.
+**The Stage.** The homepage opens with one headline as wide as the sheet and two Books standing up out of their grounds into it. On wide screens they meet at the seam between the two colours and their words stand on the outside.
+
+**The Sheet Rule.** Books sit edge to edge with no gap, two across on phones and four on wide screens. Neighbouring colours do the separating, not cards or borders. Tiles share out each row, so one, two or three Books always fill it, and each tile centres its Book and sizes it by the tile's own width.
+
+**The Shelf.** Categories are spines on a shelf (`Shelf.astro`). One with Books is a link and stands tall; an upcoming one is a shorter label. A long name gets smaller type.
 
 The first phone screen of a Book Page holds the cover, price, title, hook, both buttons and the four buying facts. The order bar appears once that is scrolled past and hides while the order form is on screen.
 
 ## Elevation & Depth
 
-Flat. Only a cover has a shadow, because it is a real object. In the preview, depth is the 3D book itself.
+The shop is flat and the Books are solid. Every cover is a CSS 3D volume with a spine, page edges and a back, and it alone casts a shadow. In the preview, depth is the 3D book itself.
 
 ## Shapes
 
@@ -111,13 +115,13 @@ Square areas, 4px corners on buttons, inputs and notes. Rules are 1px in a tint 
 
 ## Components
 
-- **Cover** (`Cover.astro`): clean edges. A button when the Book has sample pages, otherwise a link or a plain picture. It lifts slightly once to show it opens.
+- **Cover** (`Cover.astro`): the Book as an object, with clean edges and no library. A button when the Book has sample pages, otherwise a link or a plain picture. With `live` it spins once on arrival, falls open at the real first sample page, and turns with drag, mouse or scroll (`scripts/volume.ts`).
 - **Price** (`Price.astro`): small RM, large number.
 - **Baca dulu** (`Baca.astro`, `scripts/baca.ts`, `scripts/book3d.ts`): the preview. Phones show one page, wide screens a spread. The 3D code loads on opening. The plain view replaces it for reduced motion, no WebGL, data saving, slow connections, low memory and phones held sideways. The order button stays visible, and the last page is the price and the order button.
-- **Order form** (`OrderSection.astro`, `scripts/order-form.ts`): the postcode decides the zone and the price. The total and the pay button stick to the bottom of the screen. Errors sit under their field.
+- **Order form** (`OrderSection.astro`, `scripts/order-form.ts`): address, postcode, name, phone, e-mail, then the number of copies last. The postcode decides the zone and the price. The total and the pay button stick to the bottom of the screen. Errors sit under their field.
 - **Special sections** (`src/components/special/<slug>.astro`): for sections one Book needs. Ordinary extra sections come from the "Extra sections" field in EmDash.
 
-Motion: one moment, the cover opening into its pages. Everything else is a short state change, and `prefers-reduced-motion` removes it.
+Motion belongs to the Books: they spin and open on arrival, face the reader as they scroll up the sheet, and are shelved as spines one by one. Nothing else on the page moves beyond short state changes. All of it is transforms, stops off screen, and is removed by `prefers-reduced-motion`; browsers without scroll timelines show the finished pose.
 
 ## Do's and Don'ts
 

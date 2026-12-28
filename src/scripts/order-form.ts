@@ -180,7 +180,7 @@ function setUp(form: HTMLFormElement) {
     visited.clear();
     say("Butiran dipadam.");
     update();
-    field("postcode").focus();
+    field("address").focus();
   });
 
   // Back from the payment page: the browser may restore this page exactly as it was left

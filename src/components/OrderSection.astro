@@ -44,29 +44,17 @@ const preorder = book.availability === "Pre-order";
       data-semenanjung={book.priceSemenanjung}
       data-borneo={book.priceSabahSarawak}
     >
-      <div class="form__pair">
-        <div class="field">
-          <label for="quantity">Bilangan</label>
-          <div class="stepper">
-            <button type="button" data-step="-1" aria-label="Kurangkan" aria-controls="quantity"><Icon name="minus" /></button>
-            <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max={MAX_QUANTITY} value="1" required aria-describedby="quantity-err" />
-            <button type="button" data-step="1" aria-label="Tambah" aria-controls="quantity"><Icon name="plus" /></button>
-          </div>
-          <p class="field__error" id="quantity-err" hidden></p>
-        </div>
-        <div class="field">
-          <label for="postcode">Poskod</label>
-          <input id="postcode" name="postcode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="cth. 68000" required aria-describedby="postcode-err zone" />
-          <p class="field__error" id="postcode-err" hidden></p>
-        </div>
-      </div>
-      <p class="zone" id="zone" aria-live="polite">Poskod menentukan harga: Semenanjung, atau Sabah &amp; Sarawak.</p>
-
       <div class="field">
         <label for="address">Alamat</label>
         <textarea id="address" name="address" rows="2" autocomplete="street-address" maxlength="500" placeholder="Nombor rumah, jalan, taman, bandar" required aria-describedby="address-err"></textarea>
         <p class="field__error" id="address-err" hidden></p>
       </div>
+      <div class="field">
+        <label for="postcode">Poskod</label>
+        <input id="postcode" name="postcode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="cth. 68000" required aria-describedby="postcode-err zone" />
+        <p class="field__error" id="postcode-err" hidden></p>
+      </div>
+      <p class="zone" id="zone" aria-live="polite">Poskod menentukan harga: Semenanjung, atau Sabah &amp; Sarawak.</p>
       <div class="field">
         <label for="name">Nama penerima</label>
         <input id="name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="128" required aria-describedby="name-err" />
@@ -81,6 +69,16 @@ const preorder = book.availability === "Pre-order";
         <label for="email">E-mel untuk resit</label>
         <input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="cth. nama@gmail.com" required aria-describedby="email-err" />
         <p class="field__error" id="email-err" hidden></p>
+      </div>
+
+      <div class="field field--count">
+        <label for="quantity">Bilangan</label>
+        <div class="stepper">
+          <button type="button" data-step="-1" aria-label="Kurangkan" aria-controls="quantity"><Icon name="minus" /></button>
+          <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max={MAX_QUANTITY} value="1" required aria-describedby="quantity-err" />
+          <button type="button" data-step="1" aria-label="Tambah" aria-controls="quantity"><Icon name="plus" /></button>
+        </div>
+        <p class="field__error" id="quantity-err" hidden></p>
       </div>
 
       <div>
