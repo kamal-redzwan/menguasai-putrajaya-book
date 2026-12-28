@@ -28,7 +28,8 @@ export default defineConfig({
   integrations: [
     react(),
     emdash({
-      database: d1({ binding: 'DB', session: 'auto' }),
+      // reads made together travel to the database together
+      database: d1({ binding: 'DB', session: 'auto', coalesce: true }),
       storage: r2({ binding: 'MEDIA' }),
       // Email provider (invites, password resets). Resend is chosen and its API key is entered in the admin:
       // Extensions → SMTP → Providers. Resend sends over its HTTP API, so it runs on the free Workers plan.

@@ -1,6 +1,6 @@
 // The storefront's view of EmDash: the Categories as the owner names and orders them in the admin, which of them
 // have a Book a reader can order, and the Books on a Category's shelf.
-import { getEmDashEntry, getEntriesByTerm, getTaxonomyTerms } from "emdash";
+import { getEmDashCollection, getEmDashEntry, getTaxonomyTerms } from "emdash";
 
 export interface Category {
   slug: string;
@@ -105,7 +105,7 @@ export interface Shelf extends Category {
 }
 
 type MediaValue = { alt?: string; width?: number; height?: number; meta?: { storageKey?: string } };
-type Entry = { id: string; data: Record<string, unknown> };
+type Entry = { id: string; data: Record<string, unknown> & { terms?: Record<string, Array<{ slug: string }>> } };
 
 const text = (value: unknown): string => String(value ?? "").trim();
 const rows = (value: unknown): Array<Record<string, unknown>> => (Array.isArray(value) ? value : []);
@@ -184,22 +184,29 @@ export const canOrder = (book: Book): boolean =>
   isOrderable(book.availability) && book.priceSemenanjung > 0 && book.priceSabahSarawak > 0;
 
 /**
- * Every Category with its Books, in the admin's order. A shelf that can't be read comes back empty, so the homepage
- * still renders without EmDash.
+ * Every Category with its Books, in the admin's order. The Books are read once, with their Categories, because every
+ * extra read is another trip to the database. Books that can't be read leave the shelves empty, so the homepage still
+ * renders without EmDash.
  */
 export async function getShelves(): Promise<Shelf[]> {
-  const categories = await getCategories();
-  return Promise.all(
-    categories.map(async (category) => {
-      try {
-        const entries = await getEntriesByTerm("books", "category", category.slug);
-        return { ...category, books: entries.map((entry) => toBook(category, entry as unknown as Entry)) };
-      } catch (error) {
-        console.error(`[catalog] could not read the ${category.slug} shelf`, error);
-        return { ...category, books: [] };
-      }
-    }),
-  );
+  const [categories, entries] = await Promise.all([getCategories(), getEntries()]);
+  return categories.map((category) => ({
+    ...category,
+    books: entries
+      .filter((entry) => entry.data.terms?.category?.some((term) => term.slug === category.slug))
+      .map((entry) => toBook(category, entry)),
+  }));
+}
+
+async function getEntries(): Promise<Entry[]> {
+  try {
+    const { entries, error } = await getEmDashCollection("books");
+    if (error) throw error;
+    return entries as unknown as Entry[];
+  } catch (error) {
+    console.error("[catalog] could not read the Books", error);
+    return [];
+  }
 }
 
 /** One Book by slug, or null when it is not published. Throws when EmDash can't be read. */
