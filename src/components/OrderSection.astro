@@ -127,8 +127,11 @@ const resolvedBrandId =
 </style>
 
 <script>
+  import { trackCheckout } from "../lib/analytics";
+
   // CHIP Collect expects unit prices in integer sen (RM56.00 = 5600).
   interface ChipPurchaseResponse {
+    id?: string;
     checkout_url?: string;
     message?: string;
   }
@@ -216,6 +219,14 @@ const resolvedBrandId =
       clearTimeout(wait);
       if (response.ok && result.checkout_url) {
         say("Membawa anda ke halaman bayaran CHIP Collect");
+        trackCheckout({
+          transactionId: result.id ?? "",
+          bookId: bookSlug || "menguasai-putrajaya",
+          bookTitle,
+          zone: regionLabel,
+          price: unit,
+          quantity: qty,
+        });
         window.location.href = result.checkout_url;
         return;
       }
