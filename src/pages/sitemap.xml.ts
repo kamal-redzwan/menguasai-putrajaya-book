@@ -1,12 +1,11 @@
 // Replaces EmDash's own sitemap, which lists Books at /books/<slug> and leaves out the homepage, Category and policy pages.
 import type { APIRoute } from "astro";
-import { BOOK_PAGES, getCategories, getShelf, isOrderable } from "../lib/catalog";
+import { getShelves, isOrderable } from "../lib/catalog";
 
 export const prerender = false;
 
 // Prerendered pages end in a slash: Cloudflare redirects the address without one.
 const PRERENDERED = [
-  ...Object.values(BOOK_PAGES),
   "/polisi-penghantaran",
   "/polisi-pemulangan",
   "/terma-dan-syarat",
@@ -16,14 +15,10 @@ const PRERENDERED = [
 const escapeXml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export const GET: APIRoute = async ({ site }) => {
-  const categories = await getCategories();
-  const shelves = await Promise.all(categories.map(async ({ slug }) => ({ slug, books: await getShelf(slug) })));
-  const handBuilt = new Set(Object.values(BOOK_PAGES));
-
   const paths = new Set(["/"]);
-  for (const { slug, books } of shelves) {
+  for (const { slug, books } of await getShelves()) {
     if (books.some((book) => isOrderable(book.availability))) paths.add(`/${slug}`);
-    for (const book of books) if (!handBuilt.has(book.href)) paths.add(book.href);
+    for (const book of books) paths.add(book.href);
   }
   for (const path of PRERENDERED) paths.add(path);
 

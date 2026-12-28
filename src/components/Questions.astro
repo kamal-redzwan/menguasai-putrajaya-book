@@ -1,0 +1,45 @@
+---
+// The questions a buyer asks before paying. Answers follow the policy pages.
+import { canOrder, type Book } from "../lib/catalog";
+import { rm, whatsapp } from "../lib/format";
+import Icon from "./Icon.astro";
+
+export interface Props {
+  /** answers with this Book's prices and dates; shop-wide answers without one */
+  book?: Book;
+}
+
+const { book } = Astro.props;
+const preorder = book?.availability === "Pre-order";
+---
+
+<section class="section" id="soalan" aria-labelledby="soalan-h">
+  <div class="wrap ask">
+    <div>
+      <h2 id="soalan-h">Sebelum anda menempah</h2>
+      <p class="lead">Ada soalan lain? <a class="link" href={whatsapp(book ? `Salam, saya ada soalan tentang buku ${book.title}.` : "Salam, saya ada soalan tentang buku.")}>Tanya di WhatsApp</a> atau <a class="link" href="mailto:ronifira@gmail.com">e-mel kami</a>.</p>
+    </div>
+    <div>
+      <details>
+        <summary>Bila buku akan sampai?<Icon name="plus" /></summary>
+        <p>{preorder
+          ? "Buku dipos sebaik sahaja siap dicetak, dan sampai dalam 3 hingga 5 hari bekerja selepas dipos."
+          : "Buku dipos 2 hingga 3 hari bekerja selepas tempahan diterima, dan sampai dalam 3 hingga 5 hari bekerja ke Semenanjung, Sabah dan Sarawak."}</p>
+      </details>
+      <details>
+        <summary>Adakah harga buku termasuk pos?<Icon name="plus" /></summary>
+        <p>{book && canOrder(book)
+          ? `Ya. ${rm(book.priceSemenanjung)} ke Semenanjung dan ${rm(book.priceSabahSarawak)} ke Sabah dan Sarawak, pos sudah termasuk.`
+          : "Ya. Harga setiap buku sudah termasuk pos, mengikut zon Semenanjung atau Sabah dan Sarawak."}</p>
+      </details>
+      <details>
+        <summary>Bagaimana saya membayar buku?<Icon name="plus" /></summary>
+        <p>Melalui CHIP Collect: FPX, DuitNow QR, kad kredit atau debit, dan e-dompet.</p>
+      </details>
+      <details>
+        <summary>Bagaimana jika buku rosak semasa sampai?<Icon name="plus" /></summary>
+        <p>Hubungi kami dalam tempoh 7 hari dengan gambar kerosakan. Butirannya dalam <a class="link" href="/polisi-pemulangan">polisi pemulangan</a>.</p>
+      </details>
+    </div>
+  </div>
+</section>

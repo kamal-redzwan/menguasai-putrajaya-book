@@ -1,0 +1,46 @@
+---
+// A Book's cover. It opens the sample pages when there are any, and leads to the Book Page otherwise.
+import { resized, type Book } from "../lib/catalog";
+
+export interface Props {
+  book: Book;
+  /** the space it fills, as an img `sizes` value */
+  sizes: string;
+  /** on the Book Page there is nowhere to lead to */
+  linked?: boolean;
+  /** the first thing on the screen: load it now */
+  first?: boolean;
+  /** lift the cover once, to show that it opens */
+  hint?: boolean;
+}
+
+const { book, sizes, linked = true, first = false, hint = false } = Astro.props;
+const { cover } = book;
+const opens = book.samplePages.length > 0;
+const Tag = (opens ? "button" : linked ? "a" : "div") as "div";
+const attributes: Record<string, string | number> = opens
+  ? { type: "button", "data-baca-open": book.slug, "aria-label": `Baca beberapa halaman ${book.title}` }
+  : linked
+    ? { href: book.href, tabindex: -1, "aria-hidden": "true" }
+    : {};
+const ratio = cover?.width && cover.height ? cover.width / cover.height : 0.7;
+---
+
+<Tag class:list={["cover", { "cover--opens": opens, "cover--hint": opens && hint }]} style={`--ratio: ${ratio.toFixed(4)}`} {...attributes}>
+  {cover ? (
+    <img
+      src={resized(cover, 640)}
+      srcset={cover.key && [320, 480, 640, 960].map((w) => `${resized(cover, w)} ${w}w`).join(", ")}
+      sizes={cover.key && sizes}
+      width={cover.width}
+      height={cover.height}
+      alt={cover.alt}
+      loading={first ? "eager" : "lazy"}
+      fetchpriority={first ? "high" : undefined}
+      decoding={first ? "sync" : "async"}
+      onerror={cover.key && `this.onerror=null;this.removeAttribute('srcset');this.src='${cover.src}'`}
+    />
+  ) : (
+    <span class="cover__blank">{book.title}</span>
+  )}
+</Tag>

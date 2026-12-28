@@ -1,190 +1,142 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { getOrderableBook } from '../../lib/catalog';
+import { canOrder, getBook, type Book } from '../../lib/catalog';
+import { checkOrder, normalisePhone, type OrderInput } from '../../lib/order';
+import { lookupPostcode, ZONE_LABEL } from '../../lib/postcode';
 
 declare const __BUILD_CHIP_SECRET_KEY__: string | undefined;
 declare const __BUILD_CHIP_BRAND_ID__: string | undefined;
 
 export const prerender = false;
 
-/** A Book read from EmDash: its title and the price for the reader's zone, in RM. */
-type PricedBook = { title: string; priceRM: number; regionLabel: string };
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+  });
 
-/**
- * The hand-built Book Page for Siapa Akan Menguasai Putrajaya? sends no Book slug, so its prices live here on the
- * server, matching the ones OrderSection shows, and nothing the browser sends can change them.
- */
-function defaultBook(borneo: boolean): PricedBook {
+/** Only the fields the form sends, each trimmed and cut to a safe length. */
+function readOrder(body: Record<string, unknown>): OrderInput {
+  const text = (value: unknown, max: number) =>
+    (typeof value === 'string' ? value : '').replace(/\s+/g, ' ').trim().slice(0, max);
   return {
-    title: 'Siapa Akan Menguasai Putrajaya?',
-    priceRM: borneo ? 70 : 56,
-    regionLabel: borneo ? 'Sabah & Sarawak' : 'Semenanjung Malaysia',
+    quantity: Number(body.quantity),
+    postcode: text(body.postcode, 5),
+    address: text(body.address, 500),
+    name: text(body.name, 128),
+    phone: text(body.phone, 32),
+    email: text(body.email, 254),
   };
 }
 
-/** A redirect the browser asked for, kept only when it points back at this site. */
-function sameOriginUrl(value: unknown, origin: string): string | undefined {
-  if (typeof value !== 'string' || !value) return undefined;
-  try {
-    const url = new URL(value, origin);
-    return url.origin === origin ? url.toString() : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 /**
- * Builds the CHIP purchase from an allowlist. The product line, price, total and callback are set here; from the
- * browser only the buyer's details, the quantity (1 to 10) and same-site redirects are kept.
+ * The CHIP purchase. The price comes from the Book in EmDash and the zone from the postcode; the browser sends
+ * neither, so a reader can't change what is charged.
  */
-function buildChipPayload(
-  body: Record<string, any>,
-  brandId: string,
-  origin: string,
-  pricedBook: PricedBook
-): Record<string, any> {
-  const rawClient = (body.client || {}) as Record<string, any>;
-  const rawPurchase = (body.purchase || {}) as Record<string, any>;
-  const rawProducts = Array.isArray(rawPurchase.products) ? rawPurchase.products : [];
+function buildPurchase(order: OrderInput, book: Book, page: string, brandId: string, origin: string) {
+  const { state, zone } = lookupPostcode(order.postcode)!;
+  const phone = normalisePhone(order.phone)!;
+  const unitSen = Math.round((zone === 'borneo' ? book.priceSabahSarawak : book.priceSemenanjung) * 100);
+  const totalRM = ((unitSen * order.quantity) / 100).toFixed(2);
+  const address = `${order.address}, ${order.postcode} ${state}`;
+  // CHIP cuts a street address at 128 characters; the notes carry all of it
+  const street = order.address.slice(0, 128);
 
-  const str = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
-  const fullName = str(rawClient.full_name || rawClient.name || body.full_name, 128);
-  const email = str(rawClient.email || body.email, 254);
-  const phone = str(rawClient.phone || rawClient.phone_number || body.phone, 32);
-  const cleanAddress = str(
-    rawClient.shipping_street_address ||
-      rawClient.street_address ||
-      rawClient.shipping_address ||
-      body.shipping_address,
-    2000
-  ).replace(/\s+/g, ' ');
-  const shortAddress = cleanAddress.slice(0, 128);
-
-  const requested = Math.round(Number(rawProducts[0]?.quantity || 1));
-  const quantity = Number.isFinite(requested) ? Math.min(10, Math.max(1, requested)) : 1;
-  const unitPriceSen = Math.round(pricedBook.priceRM * 100);
-  const totalRM = ((unitPriceSen * quantity) / 100).toFixed(2);
-  const productName = `${pricedBook.title} (${pricedBook.regionLabel})`;
-
-  const client: Record<string, any> = { email, full_name: fullName, phone };
-  if (shortAddress) {
-    client.street_address = shortAddress;
-    client.shipping_street_address = shortAddress;
-  }
-
-  const notes = `Nama: ${fullName} | Tel: ${phone} | E-mel: ${email} | Zon: ${pricedBook.regionLabel} | Kuantiti: ${quantity} naskhah | Jumlah: RM${totalRM} | Alamat: ${cleanAddress}`;
-
-  const payload: Record<string, any> = {
+  return {
     brand_id: brandId,
-    client,
+    client: {
+      email: order.email,
+      full_name: order.name,
+      phone,
+      street_address: street,
+      zip_code: order.postcode,
+      state,
+      country: 'MY',
+      shipping_street_address: street,
+      shipping_zip_code: order.postcode,
+      shipping_state: state,
+      shipping_country: 'MY',
+    },
     purchase: {
       currency: 'MYR',
-      products: [{ name: productName, price: unitPriceSen, quantity }],
-      notes: notes.slice(0, 10000),
+      products: [{ name: `${book.title} (${ZONE_LABEL[zone]})`, price: unitSen, quantity: order.quantity }],
+      notes: `Nama: ${order.name} | Tel: ${phone} | E-mel: ${order.email} | Zon: ${ZONE_LABEL[zone]} | Kuantiti: ${order.quantity} naskhah | Jumlah: RM${totalRM} | Alamat: ${address}`,
     },
     success_callback: `${origin}/api/webhook`,
+    success_redirect: `${origin}/berjaya?buku=${encodeURIComponent(book.slug)}`,
+    failure_redirect: `${origin}${page}?status=gagal#tempah`,
+    // reference is left unset so CHIP uses reference_generated (e.g. CH15) as the Receipt Invoice number
   };
-  const successRedirect = sameOriginUrl(body.success_redirect, origin);
-  const failureRedirect = sameOriginUrl(body.failure_redirect, origin);
-  if (successRedirect) payload.success_redirect = successRedirect;
-  if (failureRedirect) payload.failure_redirect = failureRedirect;
-
-  // reference is left unset so CHIP uses reference_generated (e.g. CH15) as the Receipt Invoice number
-  return payload;
 }
 
-export const GET: APIRoute = async () => {
-  return new Response(
-    JSON.stringify({
-      service: 'CHIP Collect Checkout Endpoint',
-      status: 'sedia',
-      message: 'Gunakan kaedah POST untuk mencipta transaksi pembelian buku.',
-    }),
-    { status: 200, headers: { 'Content-Type': 'application/json' } }
-  );
-};
+export const GET: APIRoute = async () =>
+  json({
+    service: 'CHIP Collect Checkout Endpoint',
+    status: 'sedia',
+    message: 'Gunakan kaedah POST untuk mencipta transaksi pembelian buku.',
+  });
 
 export const POST: APIRoute = async ({ request }) => {
+  let body: Record<string, unknown>;
   try {
-    const body = (await request.json()) as Record<string, any>;
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return json({ message: 'Borang tidak dapat dibaca. Muat semula halaman dan cuba sekali lagi.' }, 400);
+  }
 
-    const borneo = body.region === 'borneo';
-    let pricedBook = defaultBook(borneo);
-    if (typeof body.book === 'string' && body.book) {
-      const book = await getOrderableBook(body.book);
-      if (!book) {
-        return new Response(
-          JSON.stringify({ message: 'Buku ini tidak boleh ditempah buat masa ini' }),
-          { status: 400, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
-      pricedBook = {
-        title: book.title,
-        priceRM: borneo ? book.priceSabahSarawak : book.priceSemenanjung,
-        regionLabel: borneo ? 'Sabah & Sarawak' : 'Semenanjung Malaysia',
-      };
+  if (typeof body?.book !== 'string' || !body.book || typeof body.postcode !== 'string') {
+    // a page left open since before the form changed
+    return json({ message: 'Halaman ini sudah lama dibuka. Muat semula halaman dan cuba sekali lagi.' }, 400);
+  }
+
+  const order = readOrder(body);
+  const errors = checkOrder(order);
+  if (Object.keys(errors).length > 0) {
+    return json({ message: 'Ada ruangan yang perlu dibetulkan.', errors }, 400);
+  }
+
+  try {
+    const book = await getBook(body.book);
+    if (!book || !canOrder(book)) {
+      return json({ message: 'Buku ini tidak boleh ditempah buat masa ini.' }, 400);
     }
 
-    const runtimeEnv = (env || {}) as Record<string, any>;
-
+    const runtimeEnv = (env || {}) as unknown as Record<string, string | undefined>;
     const secretKey = (
-      (runtimeEnv.CHIP_SECRET_KEY as string) ||
+      runtimeEnv.CHIP_SECRET_KEY ||
       (typeof __BUILD_CHIP_SECRET_KEY__ !== 'undefined' ? __BUILD_CHIP_SECRET_KEY__ : '') ||
       ''
     ).trim();
-
     const brandId = (
-      (runtimeEnv.CHIP_BRAND_ID as string) ||
+      runtimeEnv.CHIP_BRAND_ID ||
       (typeof __BUILD_CHIP_BRAND_ID__ !== 'undefined' ? __BUILD_CHIP_BRAND_ID__ : '') ||
       'db3280df-c2eb-48e5-bdcb-b757e269de69'
     ).trim();
 
-    if (!secretKey || !brandId || brandId === 'CHIP_BRAND_ID_ANDA') {
-      return new Response(
-        JSON.stringify({
-          status: 'konfigurasi_diperlukan',
-          message:
-            'Makluman Konfigurasi CHIP Collect: Sila tetapkan pemboleh ubah persekitaran CHIP_SECRET_KEY dan CHIP_BRAND_ID untuk mengaktifkan pengalihan pembayaran sebenar CHIP Collect.',
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      );
+    if (!secretKey) {
+      console.error('[Checkout] CHIP_SECRET_KEY tidak ditetapkan; bayaran tidak boleh dibuka.');
+      return json({ message: 'Halaman bayaran belum tersedia. Hubungi kami di WhatsApp untuk menempah.' }, 503);
     }
 
+    // CHIP_API_BASE is set only in local tests, to answer from a stand-in instead of CHIP
+    const chip = (runtimeEnv.CHIP_API_BASE || 'https://gate.chip-in.asia/api/v1').replace(/\/+$/, '');
     const origin = new URL(request.url).origin;
-    const enrichedPayload = buildChipPayload(body, brandId, origin, pricedBook);
-
-    const chipResponse = await fetch('https://gate.chip-in.asia/api/v1/purchases/', {
+    // where an unfinished payment returns to: only a path shaped like a Book Page, never another site
+    const page = typeof body.page === 'string' && /^\/[a-z0-9-]+\/[a-z0-9-]+$/.test(body.page) ? body.page : '/';
+    const response = await fetch(`${chip}/purchases/`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${secretKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(enrichedPayload),
+      headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(buildPurchase(order, book, page, brandId, origin)),
+      signal: AbortSignal.timeout(20_000),
     });
-
-    const data = (await chipResponse.json()) as Record<string, any>;
-
-    if (!chipResponse.ok) {
-      return new Response(
-        JSON.stringify({
-          message: 'Gagal mencipta transaksi pada pelayan CHIP Collect.',
-          details: data,
-        }),
-        { status: chipResponse.status, headers: { 'Content-Type': 'application/json' } }
-      );
+    const purchase = (await response.json().catch(() => ({}))) as { id?: string; checkout_url?: string };
+    if (!response.ok || !purchase.checkout_url) {
+      console.error('[Checkout] CHIP refused the purchase', response.status);
+      return json({ message: 'Halaman bayaran tidak dapat dibuka.' }, 502);
     }
-
-    return new Response(JSON.stringify(data), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch (error: any) {
+    return json({ id: purchase.id, checkout_url: purchase.checkout_url });
+  } catch (error) {
     console.error('[Checkout API Error]:', error);
-    return new Response(
-      JSON.stringify({
-        message: `Ralat pelayan semasa memproses permintaan pembayaran. Butiran: ${error.message || 'Ralat tidak diketahui'}`,
-      }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    );
+    return json({ message: 'Halaman bayaran tidak dapat dibuka.' }, 500);
   }
 };

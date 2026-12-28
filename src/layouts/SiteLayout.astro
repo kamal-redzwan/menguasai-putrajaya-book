@@ -1,0 +1,134 @@
+---
+import "@fontsource-variable/sofia-sans";
+import "@fontsource-variable/sofia-sans-extra-condensed";
+// fetched only by pages that set a title in it
+import "@fontsource/rosarivo/latin-400.css";
+import "@fontsource/rosarivo/latin-400-italic.css";
+import "../styles/site.css";
+import displayFont from "@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url";
+import textFont from "@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2?url";
+import { getSiteSettings } from "emdash";
+import { PUBLIC_GA_MEASUREMENT_ID } from "astro:env/client";
+import Icon from "../components/Icon.astro";
+import { IS_PRODUCTION_BUILD, type Mood } from "../lib/catalog";
+import { whatsapp } from "../lib/format";
+
+export interface Props {
+  title: string;
+  description: string;
+  /** true on the homepage, which also carries the search engines' verification codes */
+  home?: boolean;
+  /** true for pages search engines should skip, such as the order-received page */
+  noindex?: boolean;
+  /** the picture shown when the page is shared; the site's own when not given */
+  image?: string;
+  /** the ground the header sits on, matching the page's first section */
+  mood?: Mood | "sky";
+}
+
+const { title, description, home = false, noindex = false, image = "/share.jpg", mood = "sky" } = Astro.props;
+const year = new Date().getFullYear();
+
+// Cloudflare serves prerendered pages with a trailing slash and redirects the address without one.
+const path = Astro.url.pathname.replace(/\/+$/, "");
+const canonical = new URL(Astro.isPrerendered || path === "" ? `${path}/` : path, Astro.site).href;
+const shareImage = new URL(image, Astro.site).href;
+const hidden = noindex || !IS_PRODUCTION_BUILD;
+const gaId = IS_PRODUCTION_BUILD ? PUBLIC_GA_MEASUREMENT_ID : undefined;
+
+// Search Console and Bing check the homepage for the codes entered in the admin's SEO settings.
+let verification: { google?: string; bing?: string } = {};
+if (home && !Astro.isPrerendered) {
+  try {
+    const { seo } = await getSiteSettings();
+    verification = { google: seo?.googleVerification, bing: seo?.bingVerification };
+  } catch (error) {
+    console.error("[layout] could not read the SEO settings", error);
+  }
+}
+
+const policies = [
+  { href: "/polisi-penghantaran", label: "Polisi penghantaran" },
+  { href: "/polisi-pemulangan", label: "Polisi pemulangan" },
+  { href: "/terma-dan-syarat", label: "Terma dan syarat" },
+  { href: "/polisi-privasi", label: "Polisi privasi" },
+];
+const grounds: Record<string, string> = {
+  sky: "#bfe1ef", political: "#0b1836", romantic: "#f3a58c", motivation: "#0b5c4a", children: "#ffcb2e",
+  biography: "#6b1230", academic: "#cbe8d3", neutral: "#ffffff",
+};
+---
+
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {verification.google && <meta name="google-site-verification" content={verification.google} />}
+    {verification.bing && <meta name="msvalidate.01" content={verification.bing} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={shareImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- no favicon until the client supplies their logo; the empty icon stops the browser asking for /favicon.ico -->
+    <link rel="icon" href="data:," />
+    <meta name="theme-color" content={grounds[mood]} />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    {gaId && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+        <script is:inline define:vars={{ gaId }}>
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag("js", new Date());
+          window.gtag("config", gaId);
+        </script>
+      </>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#kandungan">Langkau ke kandungan</a>
+    <header class="top" data-mood={mood}>
+      <div class="wrap">
+        <a class="top__name" href="/">Brainwave Communications</a>
+        <a class="top__help" href={whatsapp("Salam, saya ada soalan tentang buku.")}><Icon name="chat" />Bantuan</a>
+      </div>
+    </header>
+
+    <main id="kandungan">
+      <slot />
+    </main>
+
+    <footer class="foot" id="hubungi">
+      <div class="wrap">
+        <div class="foot__grid">
+          <div>
+            <p class="foot__name">Brainwave Communications</p>
+            <address>2-1B, Jalan UP1/1, Ukay Perdana, 68000 Ampang, Selangor</address>
+          </div>
+          <ul>
+            <li><a href="/#buku">Semua buku</a></li>
+            <li><a href="/#cara">Cara menempah</a></li>
+            <li><a href="/#tentang">Tentang kami</a></li>
+          </ul>
+          <ul>
+            {policies.map((p) => <li><a href={p.href}>{p.label}</a></li>)}
+          </ul>
+          <ul>
+            <li><a href={whatsapp("Salam, saya ada soalan tentang buku.")}>WhatsApp</a></li>
+            <li><a href="tel:+60108725969">+6010 872 5969</a></li>
+            <li><a href="mailto:ronifira@gmail.com">ronifira@gmail.com</a></li>
+          </ul>
+        </div>
+        <p class="foot__legal">&copy; {year} Brainwave Communications (202203208117 / JM0967023-W). Pembayaran melalui CHIP Collect.</p>
+      </div>
+    </footer>
+  </body>
+</html>

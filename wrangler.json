@@ -21,10 +21,16 @@
       "bucket_name": "menguasai-putrajaya-book-media"
     }
   ],
+  "images": {
+    "binding": "IMAGES"
+  },
   "vars": {
     "CHIP_BRAND_ID": "db3280df-c2eb-48e5-bdcb-b757e269de69"
   },
   "previews": {
+    "images": {
+      "binding": "IMAGES"
+    },
     "kv_namespaces": [],
     "vars": {
       "CHIP_BRAND_ID": "db3280df-c2eb-48e5-bdcb-b757e269de69"

@@ -1,56 +1,47 @@
 ---
 // A Category's shelf: every Book filed under it in EmDash. Upcoming Categories have no page (Q6), so they 404.
-import KitLayout from "../../layouts/KitLayout.astro";
-import BookCard from "../../components/BookCard.astro";
-import { getCategories, getShelf } from "../../lib/catalog";
+import Baca from "../../components/Baca.astro";
+import BacaData from "../../components/BacaData.astro";
+import BookTile from "../../components/BookTile.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { getShelves, isOrderable } from "../../lib/catalog";
 
 export const prerender = false;
 
-const category = (await getCategories()).find((c) => c.slug === Astro.params.category);
-const books = category ? await getShelf(category.slug) : [];
-const orderable = books.filter((b) => b.availability === "Pre-order" || b.availability === "On sale");
-if (!category || orderable.length === 0) {
+if (Astro.url.pathname.endsWith("/")) return Astro.redirect(Astro.url.pathname.replace(/\/+$/, "") + Astro.url.search, 301);
+
+const shelves = await getShelves();
+const shelf = shelves.find((s) => s.slug === Astro.params.category);
+const orderable = shelf?.books.filter((b) => isOrderable(b.availability)) ?? [];
+if (!shelf || orderable.length === 0) {
   return new Response(null, { status: 404 });
 }
+const others = shelves.filter((s) => s !== shelf && s.books.some((b) => isOrderable(b.availability)));
 
-const label: Record<string, string> = { "Pre-order": "Pra-tempahan", "On sale": "Dijual", "Akan datang": "Akan datang" };
 Astro.response.headers.set("Cache-Control", "public, max-age=60");
 ---
 
-<KitLayout
-  title={`${category.label}: buku terbitan Brainwave Communications`}
-  description={`Buku dalam kategori ${category.label}, terus dari penerbit Brainwave Communications. Harga termasuk pos.`}
+<SiteLayout
+  title={`${shelf.label}: buku terbitan Brainwave Communications`}
+  description={`Buku dalam kategori ${shelf.label}, terus dari penerbit Brainwave Communications. Harga termasuk pos.`}
 >
-  <style is:inline slot="head">
-    /* a shelf grows with its Books instead of the kit's one-screen sections */
-    main > section.shelf-page { height: auto; min-height: 100svh; padding-top: calc(var(--nav) + var(--padt)); }
-    main > section.shelf-page > .wrap { height: auto; }
-    .back { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--t-small); font-weight: 500; color: var(--ink); text-decoration: none; }
-    .back:hover { text-decoration: underline; text-underline-offset: 3px; }
-    .back svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  </style>
-  <section class="section shelf-page" aria-labelledby="cat-h">
+  <div class="home-head" data-mood="sky">
     <div class="wrap">
-      <div class="section-head">
-        <p><a class="back" href="/#kategori"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M11 6H3" /><path d="M7.5 2.5 4 6l3.5 3.5" /></svg>Kembali</a></p>
-        <h1 id="cat-h">{category.label}</h1>
-        <p>{orderable.length} buku boleh ditempah. Harga termasuk pos.</p>
-      </div>
-      <ul class="shelf" role="list">
-        {books.map((book) => (
-          <li>
-            <BookCard
-              title={book.title}
-              author={book.author}
-              availability={label[book.availability] ?? book.availability}
-              priceSemenanjung={book.priceSemenanjung}
-              priceSabahSarawak={book.priceSabahSarawak}
-              href={book.href}
-              cover={book.cover && { ...book.cover, alt: book.cover.alt || `Kulit buku ${book.title}` }}
-            />
-          </li>
-        ))}
-      </ul>
+      <h1>{shelf.label}</h1>
+      <p class="lead">{orderable.length} buku boleh ditempah. Harga ke Semenanjung, pos termasuk.</p>
     </div>
-  </section>
-</KitLayout>
+  </div>
+  <ul class="sheet">
+    {shelf.books.map((book) => <li data-mood={book.mood}><BookTile book={book} heading="h2" /></li>)}
+  </ul>
+  {others.length > 0 && (
+    <div class="wrap section">
+      <h2>Kategori lain</h2>
+      <nav class="shelves" aria-label="Kategori lain">
+        {others.map((s) => <a href={`/${s.slug}`}>{s.label}</a>)}
+      </nav>
+    </div>
+  )}
+  {shelf.books.map((book) => <BacaData book={book} />)}
+  {shelf.books.some((b) => b.samplePages.length > 0) && <Baca />}
+</SiteLayout>

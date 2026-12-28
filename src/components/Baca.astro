@@ -1,0 +1,39 @@
+---
+// The preview window, one per page. src/scripts/baca.ts fills it for the Book that was opened.
+import Icon from "./Icon.astro";
+import Price from "./Price.astro";
+---
+
+<dialog class="baca" id="baca" data-mood="political" data-view="3d" aria-labelledby="baca-title">
+  <div class="baca__top">
+    <h2 id="baca-title" data-baca-title></h2>
+    <p data-baca-count></p>
+    <button class="baca__icon" type="button" data-baca-close aria-label="Tutup"><Icon name="close" /></button>
+  </div>
+  <p class="sr" aria-live="polite" data-baca-spoken></p>
+  <div class="baca__stage" data-baca-stage>
+    <p class="baca__loading" data-baca-loading hidden>Memuatkan halaman</p>
+    <div class="baca__end" data-baca-end inert>
+      <div class="closing">
+        <strong>Teruskan membaca</strong>
+        <Price hook={{ "data-baca-price": "" }} />
+        <p>Termasuk pos ke Semenanjung</p>
+        <a class="btn" href="#tempah" data-baca-order>Tempah buku</a>
+      </div>
+    </div>
+  </div>
+  <ol class="baca__plain" data-baca-plain tabindex="0" aria-label="Halaman contoh"></ol>
+  <div class="baca__tools">
+    <button class="baca__icon" type="button" data-baca-previous aria-label="Halaman sebelum"><Icon name="left" /></button>
+    <button class="baca__mode" type="button" data-baca-mode>Paparan biasa</button>
+    <button class="baca__icon" type="button" data-baca-next aria-label="Halaman seterusnya"><Icon name="right" /></button>
+  </div>
+  <div class="baca__order">
+    <Price hook={{ "data-baca-price": "" }} />
+    <a class="btn" href="#tempah" data-baca-order>Tempah buku</a>
+  </div>
+</dialog>
+
+<script>
+  import "../scripts/baca";
+</script>

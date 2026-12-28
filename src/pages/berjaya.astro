@@ -1,53 +1,45 @@
 ---
-// Where CHIP Collect sends a reader after paying. A standard Book Page's form adds ?buku=<slug>, so the page names and
-// shows the Book that was ordered; with no slug (the Putrajaya Book Page) it shows Siapa Akan Menguasai Putrajaya?.
-import KitLayout from "../layouts/KitLayout.astro";
-import { getBookSummary } from "../lib/catalog";
+// Where CHIP Collect sends a reader after paying. ?buku=<slug> names the Book; without a slug that can be read, the
+// page thanks them with no Book named, rather than the wrong one.
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { getBook, resized, type Book } from "../lib/catalog";
+import { whatsapp } from "../lib/format";
 
 export const prerender = false;
 
-const PUTRAJAYA = {
-  title: "Siapa Akan Menguasai Putrajaya?",
-  author: "Ronifira Rejab",
-  preorder: false,
-  cover: { src: encodeURI("/COVER 16 copy 2.jpg"), alt: "Kulit hadapan buku Siapa Akan Menguasai Putrajaya?", width: 1748, height: 2480 },
-};
 const slug = Astro.url.searchParams.get("buku");
-const found = slug ? await getBookSummary(slug) : null;
-// a slug that can't be read gets a thank-you with no Book named, rather than the wrong Book
-const book = slug ? found : PUTRAJAYA;
-const transit = book?.preorder ? "3 hingga 5 hari bekerja selepas buku siap dicetak" : "3 hingga 5 hari bekerja";
+let book: Book | null = null;
+try {
+  if (slug) book = await getBook(slug);
+} catch (error) {
+  console.error(`[berjaya] could not read the Book ${slug}`, error);
+}
+const preorder = book?.availability === "Pre-order";
 const title = book ? `Tempahan diterima: ${book.title}` : "Tempahan diterima";
 const description = book
   ? `Pengesahan tempahan buku ${book.title} karya ${book.author}.`
   : "Pengesahan tempahan buku daripada Brainwave Communications.";
+Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 
-<KitLayout title={title} description={description} noindex>
-  <section class="section" aria-labelledby="ok-h">
-    <div class="wrap grid">
-      <div class="span-7">
-        <div class="section-head">
-          <h1 id="ok-h">Terima kasih. Tempahan anda diterima.</h1>
-          <p class="t-lead">
-            {book ? <Fragment>Tempahan buku <strong>{book.title}</strong> diterima. </Fragment> : null}Resit dan butiran tempahan dihantar ke e-mel anda oleh CHIP Collect.
-          </p>
-        </div>
-        <ul class="rows rows--spec">
-          <li><span class="rows__name">Semenanjung</span><span class="rows__value">{transit}</span></li>
-          <li><span class="rows__name">Sabah dan Sarawak</span><span class="rows__value">{transit}</span></li>
-          <li><span class="rows__name">Nombor penjejakan</span><span class="rows__value">Melalui WhatsApp atau e-mel</span></li>
-        </ul>
-        <div class="btn-row" style="margin-top: var(--s-7)"><a class="btn btn--secondary" href="/">Kembali ke laman utama</a></div>
+<SiteLayout title={title} description={description} noindex>
+  <section class="section" data-mood="sky" aria-labelledby="ok-h" style="padding-top: 28px">
+    <div class="wrap thanks">
+      <div>
+        <h1 id="ok-h">Terima kasih. Tempahan anda diterima.</h1>
+        <p class="lead">{book && <><strong>{book.title}</strong>. </>}Resit dan butiran tempahan dihantar ke e-mel anda oleh CHIP Collect.</p>
+        <dl class="facts">
+          <div><dt>Dipos</dt><dd>{preorder ? "Sebaik sahaja buku siap dicetak" : "2 hingga 3 hari bekerja selepas tempahan"}</dd></div>
+          <div><dt>Sampai</dt><dd>{preorder ? "3 hingga 5 hari bekerja selepas dipos" : "3 hingga 5 hari bekerja selepas tempahan"}</dd></div>
+          <div><dt>No. penjejakan</dt><dd>Melalui WhatsApp atau e-mel</dd></div>
+          <div><dt>Ada masalah?</dt><dd><a href={whatsapp("Salam, saya ada soalan tentang tempahan saya.")}>Tanya di WhatsApp</a></dd></div>
+        </dl>
+        <a class="btn btn--line" href="/">Lihat buku lain</a>
       </div>
-      {book?.cover && (
-        <div class="span-4 start-9">
-          <div class="frame frame--photo" style="aspect-ratio: 1748 / 2480"><img class="frame__img" src={book.cover.src} alt={book.cover.alt || `Kulit hadapan buku ${book.title}`} width={book.cover.width} height={book.cover.height} /></div>
-        </div>
-      )}
+      {book?.cover && <img class="thanks__cover" src={resized(book.cover, 640)} alt={book.cover.alt} width={book.cover.width} height={book.cover.height} />}
     </div>
   </section>
-</KitLayout>
+</SiteLayout>
 
 <script>
   import { trackPurchase } from "../lib/analytics";

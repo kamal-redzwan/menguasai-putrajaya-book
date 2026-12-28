@@ -1,0 +1,13 @@
+---
+// The price as a denomination: a large number with a small RM. `hook` names the element so a script can change it.
+import { amount } from "../lib/format";
+
+export interface Props {
+  value?: number;
+  hook?: Record<string, string>;
+}
+
+const { value, hook = {} } = Astro.props;
+---
+
+<span class="price"><small>RM</small><span {...hook}>{value === undefined ? "" : amount(value)}</span></span>

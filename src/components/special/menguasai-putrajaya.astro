@@ -1,0 +1,77 @@
+---
+// What only this Book has: how it reads the election, the owner's two videos, and the back cover.
+import data from "../../assets/putrajaya/dinding-data.jpg";
+import map from "../../assets/putrajaya/peta-meja.jpg";
+import reading from "../../assets/putrajaya/membaca.jpg";
+import back from "../../assets/putrajaya/kulit-belakang.png";
+import { Image } from "astro:assets";
+
+const steps = [
+  { title: "Data pilihan raya sejak PRU 14", text: "Keputusan, peralihan undi dan perubahan demografi pengundi dihimpun dan dibandingkan dari satu pilihan raya ke pilihan raya seterusnya.", image: data, alt: "Seorang lelaki berdiri di hadapan dinding skrin data pilihan raya PRU 14, PRU 15 dan PRU 16 dengan peta Malaysia" },
+  { title: "Peta kerusi dan analisis lapangan", text: "Kajian lapangan dan peta kawasan menunjukkan di mana sokongan berpecah, dan mengapa parti yang nampak kuat belum tentu selesa.", image: map, alt: "Tangan menyusun bidak pada meja skrin peta kawasan pilihan raya" },
+  { title: "Senario menjelang PRU 16", text: "Melalui lensa Politik Pasca-Normal, buku ini menyusun laluan yang mungkin membawa sesebuah gabungan ke Putrajaya.", image: reading, alt: "Seorang lelaki membaca buku Siapa Akan Menguasai Putrajaya? di bilik bacaan" },
+];
+const videos = [
+  { src: "/WhatsApp Video 2026-10-28 at 11.43.11.mp4", poster: "/poster-video-01.jpg", title: "Landskap politik selepas 2018" },
+  { src: "/WhatsApp Video 2026-10-28 at 11.44.41.mp4", poster: "/poster-video-02.jpg", title: "Data, demografi dan tingkah laku pengundi" },
+];
+---
+
+<section class="section putra" data-mood="political" id="kaedah" aria-labelledby="kaedah-h">
+  <div class="wrap">
+    <h2 id="kaedah-h">Cara buku ini membaca PRU 16</h2>
+    <ol class="putra__steps">
+      {steps.map((s) => (
+        <li>
+          <Image src={s.image} alt={s.alt} widths={[400, 800, 1200]} sizes="(min-width: 900px) 55vw, 100vw" loading="lazy" />
+          <div>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="video" aria-labelledby="video-h">
+  <div class="wrap">
+    <h2 id="video-h">Dua video pendek, dan kulit belakangnya</h2>
+    <ul class="putra__films">
+      {videos.map((v) => (
+        <li>
+          <video src={encodeURI(v.src)} poster={v.poster} controls playsinline preload="none" width="478" height="850" aria-label={v.title}></video>
+          <h3>{v.title}</h3>
+        </li>
+      ))}
+      <li>
+        <Image src={back} alt="Kulit belakang buku dengan sinopsis dan butiran penerbitan" widths={[360, 720, 1100]} sizes="(min-width: 900px) 400px, 100vw" loading="lazy" />
+        <h3>Diterbitkan bersama Prestasi Media</h3>
+        <p>Harga yang dicetak pada kulit, RM48 dan RM55, belum termasuk pos.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .putra__steps { display: grid; gap: 40px; margin-top: 32px; }
+  .putra__steps li { display: grid; gap: 16px; }
+  .putra__steps img { width: 100%; }
+  .putra__steps h3 { font: 800 30px/1 var(--display); color: var(--price); }
+  .putra__steps p { margin-top: 10px; max-width: 46ch; color: var(--soft); }
+  .putra__films { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; margin-top: 32px; }
+  .putra__films li:last-child { grid-column: 1 / -1; }
+  .putra__films p { max-width: 40ch; }
+  .putra__films img { width: 100%; }
+  .putra__films video { width: 100%; background: #000; }
+  .putra__films h3 { margin-top: 10px; font-size: 17px; }
+  @media (min-width: 900px) {
+    .putra__steps { gap: 72px; margin-top: 48px; }
+    .putra__steps li { grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: center; }
+    .putra__steps li:nth-child(even) img { order: 1; }
+    .putra__steps h3 { font-size: 44px; }
+    .putra__films { grid-template-columns: 1fr 1fr 1.26fr; gap: 32px; max-width: 1080px; }
+    .putra__films li:last-child { grid-column: auto; }
+    .putra__films h3 { font-size: 20px; }
+  }
+</style>

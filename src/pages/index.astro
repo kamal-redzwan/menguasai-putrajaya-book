@@ -1,218 +1,133 @@
 ---
-// The Storefront homepage (GLOSSARY.md). Rendered on request so the Category section reads EmDash: a Category with
-// no Book that is Pre-order or On sale shows as "Akan datang". Featured Books are a static grid for now (Q8).
-import KitLayout from "../layouts/KitLayout.astro";
-import BookCard from "../components/BookCard.astro";
-import { getCategoryShelves, SHOW_PLACEHOLDERS } from "../lib/catalog";
+// The Storefront homepage (GLOSSARY.md). Two Books open the page, each on its own ground; every other Book follows on
+// the sheet. Everything shown comes from EmDash.
+import Baca from "../components/Baca.astro";
+import BacaData from "../components/BacaData.astro";
+import BookTile from "../components/BookTile.astro";
+import Cover from "../components/Cover.astro";
+import Price from "../components/Price.astro";
+import Questions from "../components/Questions.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { canOrder, getShelves, isOrderable, type Book } from "../lib/catalog";
+import { rm } from "../lib/format";
 
 export const prerender = false;
 
-const BOOK = "/umum-politik/menguasai-putrajaya";
-const cover = encodeURI("/COVER 16 copy 2.jpg");
-const categories = await getCategoryShelves();
+const shelves = await getShelves();
+// a Book filed under two Categories is listed once
+const books = [...new Map(shelves.flatMap((s) => s.books).map((b) => [b.slug, b])).values()];
+const rank = (b: Book) => (canOrder(b) ? 0 : 2) + (b.featured ? 0 : 1);
+const sorted = [...books].sort((a, b) => rank(a) - rank(b));
+const lead = sorted.filter(canOrder).slice(0, 2);
+const rest = sorted.filter((b) => !lead.includes(b));
+const canRead = books.some((b) => b.samplePages.length > 0);
 
-// Featured Books: the one real Book, then placeholders marked "Contoh" that never reach the production branch (Q9).
-const featured = [
-  {
-    title: "Siapa Akan Menguasai Putrajaya?",
-    author: "Ronifira Rejab",
-    category: "Umum Politik",
-    availability: "Dijual",
-    priceSemenanjung: 56,
-    priceSabahSarawak: 70,
-    href: BOOK,
-    cover: { src: cover, alt: "Kulit buku Siapa Akan Menguasai Putrajaya?", width: 1748, height: 2480 },
-    placeholder: false,
-  },
-  ...(SHOW_PLACEHOLDERS
-    ? categories.filter((c) => c.upcoming).slice(0, 3).map(({ label: category }) => ({
-        title: "Tajuk buku contoh",
-        author: "Nama penulis",
-        category,
-        availability: "Akan datang",
-        placeholder: true,
-      }))
-    : []),
-];
+const open = shelves.filter((s) => s.books.some((b) => isOrderable(b.availability)));
+const upcoming = shelves.filter((s) => !open.includes(s));
 
 // Testimonials: real readers' words with their names only (GLOSSARY.md). None yet, so the section stays hidden.
-// "Lima lagi akan menyusul": how many Categories are still Upcoming, in words up to ten
-const WORDS = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Lapan", "Sembilan", "Sepuluh"];
-const upcomingCount = categories.filter((c) => c.upcoming).length;
-const upcomingNote = upcomingCount === 0 ? "" : `${WORDS[upcomingCount] ?? upcomingCount} lagi akan menyusul.`;
-
 const testimonials: Array<{ quote: string; name: string; detail: string }> = [];
+
+const names = new Intl.ListFormat("ms", { type: "conjunction" }).format(lead.map((b) => b.title));
 
 Astro.response.headers.set("Cache-Control", "public, max-age=60");
 ---
 
-<KitLayout
+<SiteLayout
   title="Brainwave Communications: kedai buku penerbit di Ampang, Selangor"
-  description="Beli buku terbitan Brainwave Communications terus dari penerbit. Siapa Akan Menguasai Putrajaya? karya Ronifira Rejab kini dibuka untuk tempahan."
+  description={`Beli buku terbitan Brainwave Communications terus dari penerbit, harga termasuk pos.${names ? ` ${names} kini dibuka untuk tempahan.` : ""}`}
   home
 >
-  <style is:inline slot="head">
-    /* page CSS: the store hero, the shelf cards and the category tiles */
-    .hero--store { display: grid; align-content: center; padding-top: calc(var(--nav) + var(--s-7)); padding-bottom: var(--s-8); }
-    .hero-store { align-items: center; }
-    .hero-store__label { font-size: var(--t-small); font-weight: 600; color: var(--p-accent); }
-    .hero-store__text h1 { margin-top: var(--s-3); font-size: clamp(44px, 5.4vw, 80px); line-height: 1.02; }
-    .hero-store__accent { color: var(--p-accent); }
-    .hero-store__lead { margin-top: var(--s-5); font-size: var(--t-lead); max-width: 34ch; }
-    .hero-store__text .btn-row { margin-top: var(--s-7); }
-    /* the floating book: the cover bobs slowly while its shadow on the ground narrows as it rises */
-    .hero-book { position: relative; margin: 0 auto; width: min(100%, 440px); padding-bottom: var(--s-7); }
-    .hero-book img { position: relative; z-index: 1; display: block; width: 100%; height: auto; animation: book-float 6s ease-in-out infinite; }
-    .hero-book::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 28px; border-radius: 50%;
-      background: radial-gradient(closest-side, rgb(0 0 0 / .6), transparent); animation: book-shadow 6s ease-in-out infinite; }
-    .hero-book.is-still img, .hero-book.is-still::after { animation-play-state: paused; }
-    @keyframes book-float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-18px) rotate(1deg); } }
-    @keyframes book-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.82); opacity: .6; } }
-    .cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
-    .cat { display: grid; gap: var(--s-2); align-content: space-between; min-height: 132px; padding: var(--s-5); border-radius: var(--r-md);
-      border: 1px solid var(--line-strong); color: inherit; text-decoration: none; }
-    .cat__name { font-size: var(--t-card, 20px); font-weight: 500; }
-    .cat__state { font-size: var(--t-small); color: var(--muted); }
-    a.cat { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-    a.cat .cat__state { color: var(--p-accent); }
-    .about__facts { margin-top: var(--s-6); }
-    .about__pic { margin: 0; border-radius: var(--r-lg); overflow: hidden; }
-    .about__pic img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; }
-    .draft-note { margin-top: var(--s-5); padding: var(--s-4); border: 1px dashed var(--line-strong); border-radius: var(--r-sm); font-size: var(--t-small); }
-    @media (max-width: 1023px) {
-      .hero-book { margin-top: var(--s-7); width: min(100%, 360px); }
-      .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .about__pic { margin-top: var(--s-7); }
-    }
-    @media (max-width: 639px) {
-      .hero--store { height: auto; min-height: 100svh; }
-      .cats { grid-template-columns: minmax(0, 1fr); }
-      .hero-book { width: min(100%, 260px); }
-      .cat { min-height: 0; }
-    }
-  </style>
-
-  <!-- 1. Hero: the publisher, with the one Book on sale as the main action (Q13) -->
-  <section class="hero hero--store ground-inverse" data-enter aria-labelledby="hero-h">
+  <div class="home-head" data-mood="sky">
     <div class="wrap">
-      <div class="grid hero-store">
-        <div class="span-6 hero-store__text">
-          <p class="hero-store__label">Penerbit buku dari Ampang, Selangor</p>
-          <h1 id="hero-h">Kedai buku <span class="hero-store__accent">Brainwave</span> Communications</h1>
-          <p class="hero-store__lead">Beli terus dari penerbit. Buku kami, <em>Siapa Akan Menguasai Putrajaya?</em> karya Ronifira Rejab, kini dibuka untuk tempahan pada RM56 termasuk pos.</p>
-          <div class="btn-row">
-            <a class="btn btn--primary" href={`${BOOK}#tempah`}>Tempah buku<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
-            <a class="btn btn--secondary" href="#pilihan">Lihat buku pilihan</a>
-          </div>
-        </div>
-        <div class="span-6 start-7">
-          <figure class="hero-book"><img src="/img/buku-terapung.webp" alt="Buku Siapa Akan Menguasai Putrajaya? karya Ronifira Rejab" width="880" height="1218" fetchpriority="high" data-source="client" data-subject="the book, 3D mockup" /></figure>
-        </div>
-      </div>
+      <h1>{canRead ? <>Baca dulu. <br />Kemudian baru beli.</> : <>Buku terus <br />dari penerbitnya.</>}</h1>
+      <p class="lead">{canRead ? "Buka beberapa halaman sebelum membayar." : "Dijual dan dipos oleh penerbitnya di Ampang."}</p>
     </div>
-  </section>
+  </div>
 
-  <script is:inline>
-    // the hero book floats until the reader first scrolls down, then holds still for the rest of the visit
-    (() => {
-      const book = document.querySelector('.hero-book');
-      if (!book) return;
-      const stop = () => { if (window.scrollY > 0) { book.classList.add('is-still'); removeEventListener('scroll', stop); } };
-      addEventListener('scroll', stop, { passive: true });
-      stop();
-    })();
-  </script>
-
-  <!-- 2. Featured Books: a static grid for now (Q8) -->
-  <section class="section" id="pilihan" aria-labelledby="pilihan-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="pilihan-h">Buku pilihan. <span class="muted">Terus dari penerbit, pos termasuk dalam harga.</span></h2>
-      </div>
-      <ul class="shelf" role="list">
-        {featured.map((book) => (
-          <li><BookCard {...book} /></li>
+  <div id="buku">
+    {lead.length > 0 && (
+      <section class="pair" aria-label="Buku pilihan">
+        {lead.map((book) => (
+          <article class="lead-book" data-mood={book.mood}>
+            <Cover book={book} sizes="(min-width: 900px) 20vw, 45vw" first />
+            <p class="lead-book__price"><Price value={book.priceSemenanjung} /></p>
+            <p class="lead-book__post">termasuk pos. Sabah &amp; Sarawak {rm(book.priceSabahSarawak)}.</p>
+            <div class="lead-book__name">
+              <h2><a href={book.href}>{book.title}</a></h2>
+              <p class="lead-book__hook">{book.hook}</p>
+            </div>
+            <div class="lead-book__do">
+              <a class="btn" href={book.href} aria-label={`Lihat dan tempah ${book.title}`}>Lihat &amp; tempah</a>
+              {book.samplePages.length > 0 && (
+                <button class="btn btn--line" type="button" data-baca-open={book.slug} aria-label={`Baca dulu: ${book.title}`}>Baca dulu</button>
+              )}
+            </div>
+          </article>
         ))}
-      </ul>
-    </div>
-  </section>
+      </section>
+    )}
 
-  <!-- 3. Books Category: Upcoming Categories show as "Akan datang" with no link (Q6, Q26) -->
-  <section class="section" id="kategori" aria-labelledby="kategori-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="kategori-h">Kategori buku.{upcomingNote && <> <span class="muted">{upcomingNote}</span></>}</h2>
-      </div>
-      <ul class="cats" role="list">
-        {categories.map((category) => (
-          <li>
-            {category.upcoming ? (
-              <div class="cat">
-                <span class="cat__name">{category.label}</span>
-                <span class="cat__state">Akan datang</span>
-              </div>
-            ) : (
-              <a class="cat" href={`/${category.slug}`}>
-                <span class="cat__name">{category.label}</span>
-                <span class="cat__state">{category.count} buku</span>
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- 4. About Us: facts already on record only (Q14); the owner adds the story before launch -->
-  <section class="section" id="tentang" aria-labelledby="tentang-h">
-    <div class="wrap grid">
-      <div class="span-6">
-        <div class="section-head">
-          <h2 id="tentang-h">Tentang Brainwave Communications</h2>
-          <p>Kami penerbit buku di Ampang, Selangor. Buku kami, <em>Siapa Akan Menguasai Putrajaya?</em>, diterbitkan bersama Prestasi Media.</p>
+    {rest.length > 0 && (
+      <section aria-labelledby="semua-h">
+        <div class="wrap sheet-head">
+          <h2 id="semua-h">Lagi buku</h2>
+          {open.length > 2 && (
+            <nav class="shelves" aria-label="Kategori">
+              {open.map((s) => <a href={`/${s.slug}`}>{s.label}</a>)}
+            </nav>
+          )}
         </div>
-        <ul class="rows rows--spec about__facts">
-          <li><span class="rows__name">Syarikat</span><span class="rows__value">Brainwave Communications</span></li>
-          <li><span class="rows__name">No. pendaftaran SSM</span><span class="rows__value">202203208117 (JM0967023-W)</span></li>
-          <li><span class="rows__name">Alamat</span><span class="rows__value">Ukay Perdana, Ampang, Selangor</span></li>
-          <li><span class="rows__name">Rakan penerbit</span><span class="rows__value">Prestasi Media</span></li>
+        <ul class="sheet">
+          {rest.map((book) => <li data-mood={book.mood}><BookTile book={book} /></li>)}
         </ul>
-        {SHOW_PLACEHOLDERS && (
-          <p class="draft-note">Contoh, staging sahaja: cerita syarikat (bila bermula, mengapa menerbitkan buku) akan ditambah oleh pemilik sebelum dilancarkan.</p>
-        )}
-      </div>
-      <div class="span-6 start-7">
-        <figure class="about__pic"><img src="/img/pejabat-brainwave.svg" alt="Lukisan garis ruang kerja penerbit buku" width="800" height="1000" loading="lazy" data-source="client" data-subject="publisher workspace line art" /></figure>
-      </div>
-    </div>
-  </section>
+      </section>
+    )}
 
-  <!-- 5. FAQ: shop-wide questions; book-specific ones stay on each Book Page (Q15) -->
-  <section class="section" id="soalan" aria-labelledby="soalan-h">
+    {books.length === 0 && (
+      <div class="wrap section">
+        <h2>Senarai buku tidak dapat dimuatkan</h2>
+        <p class="lead">Cuba muat semula halaman ini sebentar lagi, atau hubungi kami di WhatsApp untuk menempah.</p>
+      </div>
+    )}
+  </div>
+
+  <section class="section" id="cara" aria-labelledby="cara-h">
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="soalan-h">Soalan tentang membeli buku</h2>
-        <p>Ada soalan lain? WhatsApp <a class="link" href="https://wa.me/60108725969">+6010 872 5969</a> atau <a class="link" href="mailto:ronifira@gmail.com">e-mel kami</a>.</p>
-      </div>
-      <div class="faq faq--wide">
-        <div class="faq__item"><h3>Bila buku akan sampai?</h3><p>Buku dihantar selepas tempahan diterima, dan sampai dalam 3 hingga 5 hari bekerja ke Semenanjung, Sabah dan Sarawak.</p></div>
-        <div class="faq__item"><h3>Adakah harga buku termasuk pos?</h3><p>Ya. Harga di setiap buku sudah termasuk pos, mengikut zon Semenanjung atau Sabah dan Sarawak.</p></div>
-        <div class="faq__item"><h3>Bagaimana saya membayar buku?</h3><p>Melalui CHIP Collect: FPX, DuitNow QR, kad kredit atau debit, dan e-dompet.</p></div>
-        <div class="faq__item"><h3>Bagaimana jika buku rosak semasa sampai?</h3><p>Hubungi kami dalam tempoh 7 hari dengan gambar kerosakan. Butirannya dalam <a class="link" href="/polisi-pemulangan">polisi pemulangan</a>.</p></div>
-      </div>
+      <h2 id="cara-h">Dari skrin ke tangan anda</h2>
+      <ol class="steps">
+        <li>
+          <h3>{canRead ? "Baca" : "Pilih"}</h3>
+          <p>{canRead ? "Belek beberapa halaman sebenar di telefon anda." : "Baca tentang buku dan lihat harganya. Pos sudah termasuk."}</p>
+        </li>
+        <li><h3>Tempah</h3><p>Isi satu borang ringkas, kemudian bayar dengan FPX, DuitNow QR, kad atau e-dompet.</p></li>
+        <li><h3>Terima</h3><p>Buku yang ada dalam stok sampai 3 hingga 5 hari bekerja selepas tempahan.</p></li>
+      </ol>
     </div>
   </section>
 
-  <!-- 6. Testimonials: built, hidden until real ones exist (Q4) -->
+  {(open.length > 0 || upcoming.length > 0) && (
+    <section class="soon" id="kategori" data-mood="sky" aria-label="Kategori">
+      <div class="wrap">
+        <p>
+          {open.length > 0 && <>Kategori: {open.map((s, i) => <>{i > 0 && ", "}<a class="link" href={`/${s.slug}`}>{s.label}</a></>)}. </>}
+          {upcoming.length > 0 && <>Akan datang: {upcoming.map((s) => s.label).join(", ")}.</>}
+        </p>
+      </div>
+    </section>
+  )}
+
+  <Questions />
+
   {testimonials.length > 0 && (
     <section class="section" id="testimoni" aria-labelledby="testimoni-h">
       <div class="wrap">
-        <div class="section-head"><h2 id="testimoni-h">Kata pembaca</h2></div>
-        <div class="grid">
+        <h2 id="testimoni-h">Kata pembaca</h2>
+        <div class="steps">
           {testimonials.map((t) => (
-            <figure class="quote span-6">
+            <figure>
               <blockquote>{t.quote}</blockquote>
-              <figcaption><span class="person__name">{t.name}</span>, {t.detail}</figcaption>
+              <figcaption><strong>{t.name}</strong>, {t.detail}</figcaption>
             </figure>
           ))}
         </div>
@@ -220,5 +135,20 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
     </section>
   )}
 
-  <!-- 7. CTA and 8. Footer: the shared close and footer in KitLayout -->
-</KitLayout>
+  <section class="section" id="tentang" data-mood="sky" aria-labelledby="tentang-h">
+    <div class="wrap company">
+      <div>
+        <h2 id="tentang-h">Penerbit buku di Ampang</h2>
+        <p class="lead">Brainwave Communications menerbitkan buku, dan menjualnya terus kepada pembaca di laman ini.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>No. pendaftaran SSM</dt><dd style="white-space: nowrap">202203208117 (JM0967023-W)</dd></div>
+        <div><dt>Alamat</dt><dd>2-1B, Jalan UP1/1, Ukay Perdana, 68000 Ampang, Selangor</dd></div>
+        <div><dt>Rakan penerbit</dt><dd>Prestasi Media</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  {books.map((book) => <BacaData book={book} />)}
+  {canRead && <Baca />}
+</SiteLayout>

@@ -1,0 +1,27 @@
+---
+// What the preview needs to know about one Book. Pictures are only addresses here; nothing loads until it is opened.
+import { resized, type Book } from "../lib/catalog";
+import { amount, rm } from "../lib/format";
+
+export interface Props {
+  book: Book;
+}
+
+const { book } = Astro.props;
+const data = {
+  slug: book.slug,
+  title: book.title,
+  href: book.href,
+  mood: book.mood,
+  price: book.priceSemenanjung,
+  priceText: rm(book.priceSemenanjung),
+  amount: amount(book.priceSemenanjung),
+  orderText: `${book.availability === "Pre-order" ? "Pra-tempah" : "Tempah"} buku`,
+  cover: book.cover && resized(book.cover, 960),
+  pages: book.samplePages,
+};
+---
+
+{book.samplePages.length > 0 && (
+  <script is:inline type="application/json" data-baca={book.slug} set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+)}

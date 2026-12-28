@@ -31,7 +31,39 @@
         { "slug": "price_sabah_sarawak", "label": "Price, Sabah & Sarawak (RM, incl. postage)", "type": "number", "required": true },
         { "slug": "isbn", "label": "ISBN", "type": "string" },
         { "slug": "pages", "label": "Page count", "type": "integer" },
-        { "slug": "synopsis", "label": "Short synopsis", "type": "text", "searchable": true }
+        { "slug": "synopsis", "label": "Short synopsis", "type": "text", "searchable": true },
+        { "slug": "hook", "label": "One-line hook (under the title; blank uses the first sentence of the synopsis)", "type": "string" },
+        {
+          "slug": "mood",
+          "label": "Page colours (blank follows the Category)",
+          "type": "select",
+          "validation": { "options": ["Political", "Romantic", "Motivation", "Children", "Biography", "Academic"] }
+        },
+        {
+          "slug": "sample_pages",
+          "label": "Sample pages for \"Baca dulu\", in reading order (blank hides the preview)",
+          "type": "repeater",
+          "validation": {
+            "maxItems": 24,
+            "subFields": [
+              { "slug": "image", "label": "Picture of the page", "type": "image", "required": true },
+              { "slug": "text", "label": "The page's text, for screen readers and the plain view", "type": "text" }
+            ]
+          }
+        },
+        {
+          "slug": "sections",
+          "label": "Extra sections on the Book Page",
+          "type": "repeater",
+          "validation": {
+            "maxItems": 8,
+            "subFields": [
+              { "slug": "heading", "label": "Heading", "type": "string", "required": true },
+              { "slug": "body", "label": "Text (a blank line starts a new paragraph)", "type": "text" },
+              { "slug": "image", "label": "Picture", "type": "image" }
+            ]
+          }
+        }
       ]
     }
   ],
@@ -76,6 +108,24 @@
           "synopsis": "Rahsia, analisis, data dan strategi menjelang PRU 16. Sebuah analisis berasaskan lensa Politik Pasca-Normal yang menjelaskan mengapa formula politik lama tidak lagi mampu membaca realiti Malaysia."
         },
         "taxonomies": { "category": ["umum-politik"] }
+      },
+      {
+        "id": "book-deklarasi-cinta",
+        "slug": "deklarasi-cinta",
+        "status": "published",
+        "data": {
+          "title": "Deklarasi Cinta",
+          "author": "Ronifira Rejab",
+          "cover": { "$media": { "file": "seed/media/deklarasi-cinta.jpg", "alt": "Kulit hadapan buku Deklarasi Cinta karya Ronifira Rejab" } },
+          "availability": "On sale",
+          "featured": true,
+          "price_semenanjung": 45,
+          "price_sabah_sarawak": 60,
+          "isbn": "978-967-5131-29-5",
+          "pages": 221,
+          "synopsis": "Ada cinta yang tidak pernah meminta, hanya setia menunggu.\n\nLapan tahun memendam rindu, menulis surat yang tidak pernah dihantar, mencintai dalam diam kerana takut kehilangan. Sementara itu, sekeping hati yang terluka terus menolak cinta demi mempertahankan kebebasan.\n\nNamun, takdir punya caranya sendiri untuk mempertemukan dua hati.\n\nDeklarasi Cinta menyingkap rahsia kerinduan, pengorbanan dan keberanian mencintai, sehingga kita tertanya-tanya: mampukah kita melepaskan seseorang yang sesungguhnya ingin kita miliki sepanjang hayat?"
+        },
+        "taxonomies": { "category": ["novel-remaja"] }
       }
     ]
   }

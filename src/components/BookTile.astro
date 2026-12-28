@@ -1,0 +1,27 @@
+---
+// One Book on the sheet, in its own colours. Tiles touch, so a shelf of twenty reads as one sheet.
+import { AVAILABILITY_LABEL, canOrder, type Book } from "../lib/catalog";
+import Cover from "./Cover.astro";
+import Price from "./Price.astro";
+
+export interface Props {
+  book: Book;
+  heading?: "h2" | "h3";
+}
+
+const { book, heading: Heading = "h3" } = Astro.props;
+---
+
+<article class="tile">
+  <Cover book={book} sizes="(min-width: 1100px) 22vw, (min-width: 700px) 28vw, 45vw" />
+  {canOrder(book) ? (
+    <p class="tile__price"><Price value={book.priceSemenanjung} /></p>
+  ) : (
+    <p class="tile__soon">{AVAILABILITY_LABEL["Akan datang"]}</p>
+  )}
+  <div class="tile__name">
+    <Heading><a href={book.href}>{book.title}</a></Heading>
+    <p class="tile__by">{book.author}{book.availability === "Pre-order" && ". Pra-tempahan"}</p>
+  </div>
+  {book.samplePages.length > 0 && <button class="tile__read" type="button" data-baca-open={book.slug} aria-label={`Baca dulu: ${book.title}`}>Baca dulu</button>}
+</article>

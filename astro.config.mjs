@@ -18,7 +18,9 @@ export default defineConfig({
     },
   },
   adapter: cloudflare({
-    imageService: 'passthrough',
+    // Pictures that ship with the code are resized while building. Covers and sample pages from EmDash are resized on
+    // request by the IMAGES binding; without the binding EmDash serves the original file.
+    imageService: { build: 'compile', runtime: 'cloudflare-binding' },
     platformProxy: {
       enabled: true,
     },
