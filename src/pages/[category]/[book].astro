@@ -6,6 +6,7 @@
 // cover), so the cover leads the hero only and the order section's side holds the Book's details instead.
 import KitLayout from "../../layouts/KitLayout.astro";
 import BookCard from "../../components/BookCard.astro";
+import BookSchema from "../../components/BookSchema.astro";
 import OrderSection from "../../components/OrderSection.astro";
 import { AVAILABILITY_LABEL, getBookOnShelf, getCategories, isOrderable } from "../../lib/catalog";
 
@@ -29,6 +30,10 @@ const delivery = preorder
   ? "Dipos sebaik sahaja buku siap dicetak"
   : "Dipos 2 hingga 3 hari bekerja selepas pesanan";
 
+// A Book's own share image is src/assets/share/<its slug>.jpg, 1200 x 630; without one, its cover is shared.
+const shareImages = import.meta.glob<ImageMetadata>("../../assets/share/*.jpg", { eager: true, import: "default" });
+const image = shareImages[`../../assets/share/${book.slug}.jpg`]?.src ?? book.cover?.src;
+
 const title = `${book.title}: buku ${category.label} karya ${book.author}`;
 const description = [
   book.synopsis ? book.synopsis.slice(0, 120).replace(/\s+\S*$/, "") + "." : `Buku ${category.label} karya ${book.author}.`,
@@ -40,7 +45,7 @@ const description = [
 Astro.response.headers.set("Cache-Control", "public, max-age=60");
 ---
 
-<KitLayout title={title} description={description} orderHref={orderable ? "#tempah" : undefined} moments={book.synopsis ? ["word-highlight"] : []}>
+<KitLayout title={title} description={description} image={image} orderHref={orderable ? "#tempah" : undefined} moments={book.synopsis ? ["word-highlight"] : []}>
   <style is:inline slot="head">
     /* page CSS: the hero is the owner's Book Page layout, cover left on the jacket's navy */
     .hero--book { display: grid; align-content: center; padding-top: calc(var(--nav) + var(--s-7)); padding-bottom: var(--s-8); }
@@ -86,6 +91,17 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
     main > section.section--grow { height: auto; min-height: 0; }
     main > section.section--grow > .wrap { height: auto; }
   </style>
+
+  <BookSchema
+    title={book.title}
+    author={book.author}
+    description={book.synopsis}
+    cover={book.cover?.src}
+    availability={book.availability}
+    price={book.priceSemenanjung}
+    isbn={book.isbn}
+    pages={book.pages}
+  />
 
   <!-- HERO: the cover on the left; category, title, author, prices and actions on the right -->
   <section class="hero hero--book ground-inverse" data-enter aria-labelledby="hero-h">

@@ -1,0 +1,58 @@
+---
+// The Book's facts as structured data, so Google can show its price and availability in search results.
+export interface Props {
+  title: string;
+  author: string;
+  description: string;
+  /** address of the front cover, absolute or from the site root */
+  cover?: string;
+  availability: string;
+  /** RM, the Semenanjung price with postage. 0 when not announced. */
+  price: number;
+  isbn?: string;
+  pages?: number;
+}
+
+const { title, author, description, cover, availability, price, isbn = "", pages } = Astro.props;
+
+const url = new URL(Astro.isPrerendered ? `${Astro.url.pathname.replace(/\/+$/, "")}/` : Astro.url.pathname, Astro.site).href;
+const isbnDigits = isbn.replace(/[^0-9Xx]/g, "");
+// Google rejects a product code whose check digit is wrong, so a mistyped ISBN is left out.
+const isGtin13 =
+  /^\d{13}$/.test(isbnDigits) &&
+  [...isbnDigits].reduce((sum, digit, i) => sum + Number(digit) * (i % 2 ? 3 : 1), 0) % 10 === 0;
+const stock: Record<string, string> = {
+  "On sale": "https://schema.org/InStock",
+  "Pre-order": "https://schema.org/PreOrder",
+};
+const forSale = availability in stock && price > 0;
+
+const schema = {
+  "@context": "https://schema.org",
+  // Google reports an error on a Product with no price, so an upcoming Book is only a Book
+  "@type": forSale ? ["Product", "Book"] : "Book",
+  name: title,
+  description: description.replace(/\s+/g, " ").trim() || undefined,
+  image: cover && new URL(cover, Astro.site).href,
+  url,
+  author: { "@type": "Person", name: author },
+  publisher: { "@type": "Organization", name: "Brainwave Communications" },
+  inLanguage: "ms",
+  isbn: isGtin13 ? isbnDigits : undefined,
+  gtin13: forSale && isGtin13 ? isbnDigits : undefined,
+  numberOfPages: pages,
+  offers: forSale
+    ? {
+        "@type": "Offer",
+        url,
+        price: price.toFixed(2),
+        priceCurrency: "MYR",
+        availability: stock[availability],
+        itemCondition: "https://schema.org/NewCondition",
+        seller: { "@type": "Organization", name: "Brainwave Communications" },
+      }
+    : undefined,
+};
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />

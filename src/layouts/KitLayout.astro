@@ -22,9 +22,11 @@ export interface Props {
   orderHref?: string;
   /** true for pages search engines should skip, such as the order-received page */
   noindex?: boolean;
+  /** the picture shown when the page is shared; the site's own when not given */
+  image?: string;
 }
 
-const { title, description, nav = "store", home = false, moments = [], orderHref, noindex = false } = Astro.props;
+const { title, description, nav = "store", home = false, moments = [], orderHref, noindex = false, image = "/share.jpg" } = Astro.props;
 // The one Book on sale; its order form is the site's main action until a second Book is on sale.
 const BOOK = "/umum-politik/menguasai-putrajaya";
 const store = (id: string) => (home ? `#${id}` : `/#${id}`);
@@ -35,7 +37,7 @@ const year = new Date().getFullYear();
 // Cloudflare serves prerendered pages with a trailing slash and redirects the address without one.
 const path = Astro.url.pathname.replace(/\/+$/, "");
 const canonical = new URL(Astro.isPrerendered || path === "" ? `${path}/` : path, Astro.site).href;
-const shareImage = new URL("/share.jpg", Astro.site).href;
+const shareImage = new URL(image, Astro.site).href;
 const hidden = noindex || !IS_PRODUCTION_BUILD;
 const gaId = IS_PRODUCTION_BUILD ? PUBLIC_GA_MEASUREMENT_ID : undefined;
 
