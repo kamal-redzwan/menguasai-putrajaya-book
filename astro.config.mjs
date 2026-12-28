@@ -36,7 +36,7 @@ export default defineConfig({
   env: {
     schema: {
       PUBLIC_CHIP_BRAND_ID: envField.string({ context: 'client', access: 'public', optional: true }),
-      PUBLIC_GA_MEASUREMENT_ID: envField.string({ context: 'client', access: 'public', optional: true, startsWith: 'G-' }),
+      PUBLIC_GA_MEASUREMENT_ID: envField.string({ context: 'client', access: 'public', default: 'G-9QVDLRWY9C', startsWith: 'G-' }),
     },
   },
   vite: {
