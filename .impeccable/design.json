@@ -1,0 +1,397 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T08:30:00Z",
+  "title": "Design System: Brainwave Communications storefront",
+  "extensions": {
+    "colorMeta": {
+      "sky": {
+        "role": "sky",
+        "displayName": "Sky",
+        "canonical": "#bfe1ef",
+        "tonalRamp": [
+          "#152d37",
+          "#1b546c",
+          "#27799a",
+          "#329dc9",
+          "#5fb4d7",
+          "#8dcae3",
+          "#bce0ee",
+          "#edf5f8"
+        ]
+      },
+      "ink": {
+        "role": "ink",
+        "displayName": "Ink",
+        "canonical": "#1b1950",
+        "tonalRamp": [
+          "#181735",
+          "#232067",
+          "#322e93",
+          "#413cc0",
+          "#6a66cf",
+          "#9593dd",
+          "#c1bfeb",
+          "#eeedf7"
+        ]
+      },
+      "paper": {
+        "role": "paper",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "crimson": {
+        "role": "crimson",
+        "displayName": "Crimson",
+        "canonical": "#b8122f",
+        "tonalRamp": [
+          "#3e0f17",
+          "#7b0c1f",
+          "#b0112d",
+          "#e5163a",
+          "#ed4865",
+          "#f27e92",
+          "#f8b3bf",
+          "#faeaed"
+        ]
+      },
+      "soft": {
+        "role": "soft",
+        "displayName": "Soft",
+        "canonical": "#4c4b78",
+        "tonalRamp": [
+          "#20202d",
+          "#353453",
+          "#4b4a77",
+          "#62619b",
+          "#8584b2",
+          "#a8a8c8",
+          "#cccbdf",
+          "#f0f0f4"
+        ]
+      },
+      "political-ground": {
+        "role": "ground",
+        "displayName": "Political ground",
+        "canonical": "#0b1836",
+        "tonalRamp": [
+          "#131f39",
+          "#173270",
+          "#2147a0",
+          "#2b5dd1",
+          "#5981dd",
+          "#89a5e7",
+          "#b9caf1",
+          "#ecf0f9"
+        ]
+      },
+      "political-price": {
+        "role": "price",
+        "displayName": "Political price",
+        "canonical": "#ffd31a",
+        "tonalRamp": [
+          "#43380a",
+          "#876d00",
+          "#c19c00",
+          "#fbcb00",
+          "#ffd937",
+          "#ffe471",
+          "#ffefab",
+          "#fcf8e9"
+        ]
+      },
+      "romantic-ground": {
+        "role": "ground",
+        "displayName": "Romantic ground",
+        "canonical": "#f3a58c",
+        "tonalRamp": [
+          "#3e1a0f",
+          "#7a270d",
+          "#af3812",
+          "#e44918",
+          "#ec714a",
+          "#f29a7e",
+          "#f7c4b3",
+          "#faeeea"
+        ]
+      },
+      "romantic-price": {
+        "role": "price",
+        "displayName": "Romantic price",
+        "canonical": "#16321a",
+        "tonalRamp": [
+          "#1b311e",
+          "#295e31",
+          "#3b8646",
+          "#4daf5b",
+          "#74c27f",
+          "#9cd4a4",
+          "#c5e5c9",
+          "#eff6f0"
+        ]
+      },
+      "motivation-ground": {
+        "role": "ground",
+        "displayName": "Motivation ground",
+        "canonical": "#0b5c4a",
+        "tonalRamp": [
+          "#103d33",
+          "#0e7861",
+          "#15ac8b",
+          "#1be1b5",
+          "#4ceac7",
+          "#80f0d7",
+          "#b4f6e7",
+          "#ebfaf6"
+        ]
+      },
+      "motivation-price": {
+        "role": "price",
+        "displayName": "Motivation price",
+        "canonical": "#ffe08a",
+        "tonalRamp": [
+          "#43340a",
+          "#876300",
+          "#c18e00",
+          "#fbb900",
+          "#ffca37",
+          "#ffd971",
+          "#ffe9ab",
+          "#fcf7e9"
+        ]
+      },
+      "children-ground": {
+        "role": "ground",
+        "displayName": "Children ground",
+        "canonical": "#ffcb2e",
+        "tonalRamp": [
+          "#43350a",
+          "#876500",
+          "#c19100",
+          "#fbbd00",
+          "#ffcd37",
+          "#ffdc71",
+          "#ffeaab",
+          "#fcf7e9"
+        ]
+      },
+      "children-price": {
+        "role": "price",
+        "displayName": "Children price",
+        "canonical": "#3a0f5c",
+        "tonalRamp": [
+          "#29123b",
+          "#491374",
+          "#691ba6",
+          "#8823d8",
+          "#a353e3",
+          "#be85eb",
+          "#d9b7f3",
+          "#f3ebf9"
+        ]
+      },
+      "biography-ground": {
+        "role": "ground",
+        "displayName": "Biography ground",
+        "canonical": "#6b1230",
+        "tonalRamp": [
+          "#3b1220",
+          "#731334",
+          "#a51c4a",
+          "#d72461",
+          "#e25384",
+          "#eb85a7",
+          "#f3b7cb",
+          "#f9ebf0"
+        ]
+      },
+      "biography-price": {
+        "role": "price",
+        "displayName": "Biography price",
+        "canonical": "#ffc4b0",
+        "tonalRamp": [
+          "#43180a",
+          "#872200",
+          "#c13100",
+          "#fb4000",
+          "#ff6937",
+          "#ff9571",
+          "#ffc0ab",
+          "#fceee9"
+        ]
+      },
+      "academic-ground": {
+        "role": "ground",
+        "displayName": "Academic ground",
+        "canonical": "#cbe8d3",
+        "tonalRamp": [
+          "#1b3121",
+          "#295d38",
+          "#3b8650",
+          "#4dae68",
+          "#74c289",
+          "#9cd3ac",
+          "#c5e5ce",
+          "#eff6f1"
+        ]
+      },
+      "academic-price": {
+        "role": "price",
+        "displayName": "Academic price",
+        "canonical": "#10323a",
+        "tonalRamp": [
+          "#163037",
+          "#1d5b6a",
+          "#2a8297",
+          "#36aac5",
+          "#62bed4",
+          "#90d1e0",
+          "#bde4ed",
+          "#edf6f8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "price": {
+        "displayName": "Price",
+        "purpose": "Prices only."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Headings."
+      },
+      "title-romantic": {
+        "displayName": "Romantic title",
+        "purpose": "Title, hook and first synopsis paragraph of romantic Books."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything that is read."
+      }
+    },
+    "shadows": [
+      {
+        "name": "cover",
+        "value": "0 1px 2px rgb(10 12 40 / 0.3), 0 18px 34px -12px rgb(10 12 40 / 0.5)",
+        "purpose": "Book covers only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "State changes and the preview opening."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-sides",
+        "value": "700px"
+      },
+      {
+        "name": "columns",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Shop button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Paying, and the last page of the preview.",
+      "html": "<button class=\"ds-btn\">Teruskan ke pembayaran</button>",
+      "css": ".ds-btn { min-height: 52px; padding: 10px 22px; border: 2px solid #b8122f; border-radius: 4px; background: #b8122f; color: #fff; font: 700 18px/1.2 'Sofia Sans Variable', system-ui, sans-serif; transition: background-color .18s; } .ds-btn:hover { background: #8f1530; } .ds-btn:focus-visible { outline: 3px solid #b8122f; outline-offset: 3px; } .ds-btn:active { transform: scale(.98); }"
+    },
+    {
+      "name": "Political Book button",
+      "kind": "button",
+      "refersTo": "button-political",
+      "description": "Order button in a political Book area.",
+      "html": "<button class=\"ds-btn\">Tempah buku, RM56</button>",
+      "css": ".ds-btn { min-height: 52px; padding: 10px 22px; border: 2px solid #ffd31a; border-radius: 4px; background: #ffd31a; color: #0b1836; font: 700 18px/1.2 'Sofia Sans Variable', system-ui, sans-serif; transition: background-color .18s; } .ds-btn:hover { background: #ffe27a; } .ds-btn:focus-visible { outline: 3px solid #ffd31a; outline-offset: 3px; } .ds-btn:active { transform: scale(.98); }"
+    },
+    {
+      "name": "Romantic Book button",
+      "kind": "button",
+      "refersTo": "button-romantic",
+      "description": "Order button in a romantic Book area.",
+      "html": "<button class=\"ds-btn\">Tempah buku, RM45</button>",
+      "css": ".ds-btn { min-height: 52px; padding: 10px 22px; border: 2px solid #16321a; border-radius: 4px; background: #16321a; color: #fff; font: 700 18px/1.2 'Sofia Sans Variable', system-ui, sans-serif; transition: background-color .18s; } .ds-btn:hover { background: #2b4a2f; } .ds-btn:focus-visible { outline: 3px solid #16321a; outline-offset: 3px; } .ds-btn:active { transform: scale(.98); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Order form field.",
+      "html": "<label class=\"ds-l\">Poskod<input class=\"ds-i\" placeholder=\"cth. 68000\"></label>",
+      "css": ".ds-l { display: grid; gap: 8px; font: 700 16px/1.3 'Sofia Sans Variable', system-ui, sans-serif; color: #1b1950; } .ds-i { min-height: 54px; padding: 10px 14px; border: 2px solid #1b1950; border-radius: 4px; background: #fff; font: inherit; font-weight: 400; } .ds-i:hover { background: #f7fbfd; } .ds-i:focus-visible { outline: 3px solid #1b1950; outline-offset: 2px; }"
+    },
+    {
+      "name": "Price",
+      "kind": "custom",
+      "refersTo": "price",
+      "description": "Small RM, large number.",
+      "html": "<span class=\"ds-p\"><small>RM</small>56</span>",
+      "css": ".ds-p { display: inline-flex; padding: 16px; background: #0b1836; color: #ffd31a; font: 800 120px/.78 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif; letter-spacing: -.02em; } .ds-p small { font-size: .34em; margin-right: .1em; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The value is the picture.",
+    "overview": "**Creative North Star: \"The value is the picture.\"** A stamp shows what it is worth before anything else. Every Book does the same: cover and price side by side, the price huge, postage already inside it. The shop around the Books stays plain sky blue, white and ink.\n\nThe owner asked for clean covers: no perforated edges, no postmark. The stamp idea lives in colour and numerals only.",
+    "keyCharacteristics": [
+      "Two flat inks per Book",
+      "Price larger than anything else",
+      "Books edge to edge, no cards",
+      "Clean covers"
+    ],
+    "rules": [
+      {
+        "name": "The Two Inks Rule",
+        "body": "A Book's area uses its own ground and price ink, and nothing from another Book. The button takes the price ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Crimson Rule",
+        "body": "Crimson belongs to the shop's own button (paying, the last page of the preview) and to form errors.",
+        "section": "colors"
+      },
+      {
+        "name": "The Price Rule",
+        "body": "On a Book Page the price is the largest thing on the first screen. Sen and a third digit make it smaller, never wider (`Price.astro`).",
+        "section": "typography"
+      },
+      {
+        "name": "The Sheet Rule",
+        "body": "Books sit edge to edge with no gap, two across on phones and four on wide screens. Neighbouring colours do the separating, not cards or borders. A single Book fills the row.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "Do keep covers as supplied, with straight edges.",
+      "Do read every price from EmDash.",
+      "Do keep the phone number, full address and SSM number visible. CHIP Collect's card activation needs them.",
+      "Do check a new mood at 4.5:1 for text and 3:1 for large numerals."
+    ],
+    "donts": [
+      "Don't add perforated edges, postmarks or \"Pos termasuk\" stamps.",
+      "Don't put Books in rounded cards with shadows.",
+      "Don't add reviews, sales numbers, countdowns or stock claims that the owner has not supplied.",
+      "Don't invent sample pages. The labelled \"Halaman contoh\" pages show on previews only, never on the live site."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "1508ec11984711ffee3f37327716d25fb884fb9c05d475859c0848f479de4f63"
+  }
+}

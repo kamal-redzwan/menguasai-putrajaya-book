@@ -1,61 +1,138 @@
-# DESIGN.md: Siapa Akan Menguasai Putrajaya?
+---
+name: Brainwave Communications storefront
+description: Setem. Each book has its own two inks and its price set as large as a stamp's value.
+colors:
+  sky: "#bfe1ef"
+  ink: "#1b1950"
+  paper: "#ffffff"
+  crimson: "#b8122f"
+  soft: "#4c4b78"
+  political-ground: "#0b1836"
+  political-price: "#ffd31a"
+  romantic-ground: "#f3a58c"
+  romantic-price: "#16321a"
+  motivation-ground: "#0b5c4a"
+  motivation-price: "#ffe08a"
+  children-ground: "#ffcb2e"
+  children-price: "#3a0f5c"
+  biography-ground: "#6b1230"
+  biography-price: "#ffc4b0"
+  academic-ground: "#cbe8d3"
+  academic-price: "#10323a"
+typography:
+  price:
+    fontFamily: "Sofia Sans Extra Condensed Variable, Arial Narrow, sans-serif"
+    fontWeight: 800
+    lineHeight: 0.78
+    letterSpacing: "-0.02em"
+  display:
+    fontFamily: "Sofia Sans Extra Condensed Variable, Arial Narrow, sans-serif"
+    fontSize: "clamp(34px, 4.6vw, 54px)"
+    fontWeight: 800
+    lineHeight: 0.96
+    letterSpacing: "-0.005em"
+  title-romantic:
+    fontFamily: "Rosarivo, Georgia, serif"
+    fontWeight: 400
+    lineHeight: 0.96
+  body:
+    fontFamily: "Sofia Sans Variable, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.55
+rounded:
+  control: "4px"
+spacing:
+  section: "clamp(56px, 9vw, 112px)"
+components:
+  button:
+    backgroundColor: "{colors.crimson}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.control}"
+    padding: "10px 22px"
+    height: "52px"
+  button-political:
+    backgroundColor: "{colors.political-price}"
+    textColor: "{colors.political-ground}"
+    rounded: "{rounded.control}"
+  button-romantic:
+    backgroundColor: "{colors.romantic-price}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.control}"
+  input:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+---
 
-Built on **tasteskill 2.5.1** (MIT, github.com/Leonxlnx/taste-skill). Its kit (system.css, system.js, motion,
-layout, the two dealt moments) is copied as plain files into `public/assets` and is never edited. The skill's
-scripts were run from a local checkout; they are not committed.
+# Design: Setem
 
-## Design Read
-Reading this as: a product page for one printed political book, sold to Malaysian readers before PRU 16, in
-taste-skill's quiet company-site language with the book jacket's colours, dial `ENERGY 2 / RHYTHM 3 / MOTION 2`.
+All of it lives in `src/styles/site.css`: tokens first, then shared parts, then one block per page section.
 
-## The deal (dealt by the skill's scripts, not chosen by taste)
-- **Kind:** product (a physical book sold online), `site-kind other`: flat grounds, no effects.
-- **Hero:** the owner's own layout (their reference, 18 Nov): the front cover on the left; the label, title
-  ("Menguasai" in yellow), subtitle, author, three price facts and two actions on the right, on the jacket's
-  navy. It replaces the dealt `photo` hero.
-- **Nav** `nav-split` · **close** `close-photo`, turned into close-word's head row because the page has no
-  photographs (sections.md section 2) · **footer** `footer-dark` · **rhythm** `brand-band` (the yellow video
-  section) · **buttons** `pill` · **mark** `stack`.
-- **Moments:** `word-highlight` (the synopsis as one statement) and `pinned-chapters` (how the book reads PRU 16,
-  three steps). `photo-chapters` was dealt first and dealt again because it needs large photographs.
+## Overview
 
-## Tokens (`start.mjs brand`, the jacket's own colours)
-| Token | Value | Use |
-|---|---|---|
-| `--p-bg` | `#f4f1ea` | Page ground (paper) |
-| `--p-ink` / `--p-action` | `#09111e` | Text, primary button (jacket navy) |
-| `--p-accent` | `#facc15` | Jacket yellow: the brand band, the primary on the dark footer, the word "formula lama" |
-| inverse | `#09111e` ground | The hero and the dark footer |
+**Creative North Star: "The value is the picture."** A stamp shows what it is worth before anything else. Every Book does the same: cover and price side by side, the price huge, postage already inside it. The shop around the Books stays plain sky blue, white and ink.
 
-Radius `soft`. Type: Urbanist (the first pairing `start.mjs` dealt), self-hosted with `@fontsource-variable/urbanist`.
+The owner asked for clean covers: no perforated edges, no postmark. The stamp idea lives in colour and numerals only.
 
-## Pictures
-| File | What it is |
-|---|---|
-| `COVER 16 copy 2.jpg`, `COVER 16 BACK copy.png` | The client's cover files (hero, book section) |
-| `img/bab-dinding-data.jpg`, `img/bab-peta-meja.jpg`, `img/bab-membaca.jpg` | The owner's images for the three method steps |
-| `img/tempah-putrajaya.jpg` | The owner's image of Putrajaya at night, beside the order form |
-| `img/soalan-buku.jpg` | The owner's image of the book among readers' questions (questions section) |
-| `img/buku-kulit-depan-belakang.jpg` | Generated: back and front cover side by side (nav panel card) |
-| `poster-video-0*.jpg` | First frames of the client's videos (posters) |
-| `img/buku-terapung.webp` | The client's 3D book mockup, cropped to the book (homepage hero) |
-| `img/pejabat-brainwave.svg` | The client's line drawing of a publisher's workspace (homepage About). Not the real office: it stands for the kind of work, books and parcels on a desk |
+## Colors
 
-## Decisions that break a taste-skill rule, on purpose (waived in `.taste-skill/waivers.json`)
-- **Phone number, full address with postcode, SSM number:** taste-skill rule 9 forbids them. CHIP Collect
-  card-payment activation needs them, and the owner supplied them.
-- **Hero:** the owner's layout replaces the dealt hero; taste-skill's hero checks no longer apply to it.
-- **Floating book (homepage hero):** `site-kind other` means nothing moves by itself, and the dial is MOTION 2.
-  The client asked for the book to float, to draw the eye to the one book on sale. It bobs on a 6 s loop, stops
-  for good once the reader scrolls down, and does not move under `prefers-reduced-motion`.
+The shop uses four colours: sky, ink, paper and crimson. A Book brings two more, its ground and its price ink, through `data-mood`. Setting `data-mood` on an element changes `--ground`, `--on`, `--soft`, `--price`, `--act`, `--on-act`, `--rule` and `--board` for everything inside.
 
-## Standard Book Page (`src/pages/[category]/[book].astro`)
-Every Book added in the EmDash admin gets this page, built from its fields. It keeps the deal above: the owner's
-cover-left hero on navy, `word-highlight` on the short synopsis, the order form, the rest of the Category's shelf
-and the questions answered with the Book's prices. A Book has one picture (its cover), so the cover leads the hero
-only, and the Book's details sit beside the order form instead of a second picture. Sections below the hero grow
-with their content (`section--grow`), because how much the admin writes varies from Book to Book.
+**The Two Inks Rule.** A Book's area uses its own ground and price ink, and nothing from another Book. The button takes the price ink.
 
-## Policy pages
-Legal text reads top to bottom, so the policy pages' one section grows with its text (page CSS
-`section.doc-page`) instead of the kit's one-screen sections.
+**The Crimson Rule.** Crimson belongs to the shop's own button (paying, the last page of the preview) and to form errors.
+
+Moods come from the "Page colours" field in EmDash. Left blank, a Book follows its Category.
+
+## Typography
+
+Extra-condensed numerals carry the prices and headings; Sofia Sans carries everything that is read. Rosarivo is for romantic Books only: their title, hook and first synopsis paragraph.
+
+**The Price Rule.** On a Book Page the price is the largest thing on the first screen. Sen and a third digit make it smaller, never wider (`Price.astro`).
+
+Small text is 15px or larger. Fonts are self-hosted with fontsource.
+
+## Layout
+
+Phones first. One `.wrap` of 1280px with 20px sides, 40px from 700px. Main breakpoints are 700px, 800px and 900px.
+
+**The Sheet Rule.** Books sit edge to edge with no gap, two across on phones and four on wide screens. Neighbouring colours do the separating, not cards or borders. A single Book fills the row.
+
+The first phone screen of a Book Page holds the cover, price, title, hook, both buttons and the four buying facts. The order bar appears once that is scrolled past and hides while the order form is on screen.
+
+## Elevation & Depth
+
+Flat. Only a cover has a shadow, because it is a real object. In the preview, depth is the 3D book itself.
+
+## Shapes
+
+Square areas, 4px corners on buttons, inputs and notes. Rules are 1px in a tint of the text colour.
+
+## Components
+
+- **Cover** (`Cover.astro`): clean edges. A button when the Book has sample pages, otherwise a link or a plain picture. It lifts slightly once to show it opens.
+- **Price** (`Price.astro`): small RM, large number.
+- **Baca dulu** (`Baca.astro`, `scripts/baca.ts`, `scripts/book3d.ts`): the preview. Phones show one page, wide screens a spread. The 3D code loads on opening. The plain view replaces it for reduced motion, no WebGL, data saving, slow connections, low memory and phones held sideways. The order button stays visible, and the last page is the price and the order button.
+- **Order form** (`OrderSection.astro`, `scripts/order-form.ts`): the postcode decides the zone and the price. The total and the pay button stick to the bottom of the screen. Errors sit under their field.
+- **Special sections** (`src/components/special/<slug>.astro`): for sections one Book needs. Ordinary extra sections come from the "Extra sections" field in EmDash.
+
+Motion: one moment, the cover opening into its pages. Everything else is a short state change, and `prefers-reduced-motion` removes it.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** keep covers as supplied, with straight edges.
+- **Do** read every price from EmDash.
+- **Do** keep the phone number, full address and SSM number visible. CHIP Collect's card activation needs them.
+- **Do** check a new mood at 4.5:1 for text and 3:1 for large numerals.
+
+### Don't:
+
+- **Don't** add perforated edges, postmarks or "Pos termasuk" stamps.
+- **Don't** put Books in rounded cards with shadows.
+- **Don't** add reviews, sales numbers, countdowns or stock claims that the owner has not supplied.
+- **Don't** invent sample pages. The labelled "Halaman contoh" pages show on previews only, never on the live site.
+
+`.taste-skill/` records the design this one replaced.

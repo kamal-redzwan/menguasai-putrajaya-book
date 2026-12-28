@@ -28,6 +28,9 @@ const preorder = book.availability === "Pre-order";
       <p class="lead">{preorder
         ? "Buku dipos sebaik sahaja siap dicetak, dan kami maklumkan melalui WhatsApp."
         : "Dipos 2 hingga 3 hari bekerja selepas tempahan diterima."}</p>
+      <noscript>
+        <p class="zone">Borang ini memerlukan JavaScript. Tanpanya, tempah melalui <a href={whatsapp(`Salam, saya mahu menempah buku ${book.title}.`)}>WhatsApp</a>.</p>
+      </noscript>
     </div>
 
     <form

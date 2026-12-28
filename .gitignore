@@ -29,3 +29,7 @@ data.db
 data.db-*
 .dev.vars
 .dev.vars.*
+
+# Impeccable working files (briefs, critiques and design.json stay in git)
+.impeccable/review/
+.impeccable/questions/

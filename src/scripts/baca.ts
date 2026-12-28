@@ -58,6 +58,8 @@ function setUp(dialog: HTMLDialogElement) {
       connection?: { saveData?: boolean; effectiveType?: string };
     };
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    // a whole page is too small to read on a phone held sideways
+    if (innerHeight < 500) return false;
     if ((device.deviceMemory ?? 8) <= 2 || device.connection?.saveData) return false;
     if (/2g|3g/.test(device.connection?.effectiveType ?? "")) return false;
     return Boolean(document.createElement("canvas").getContext("webgl2"));

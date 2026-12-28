@@ -8,6 +8,9 @@ export interface Props {
 }
 
 const { value, hook = {} } = Astro.props;
+const [ringgit, sen] = value === undefined ? [""] : amount(value).split(".");
+// sen or a third digit would push the biggest settings past a phone's edge
+const long = Boolean(sen) || ringgit.length > 2;
 ---
 
-<span class="price"><small>RM</small><span {...hook}>{value === undefined ? "" : amount(value)}</span></span>
+<span class:list={["price", { "price--long": long }]}><small>RM</small><span {...hook}>{ringgit}{sen && <span class="price__sen">.{sen}</span>}</span></span>

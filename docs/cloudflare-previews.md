@@ -18,3 +18,8 @@ branch's Preview. Fix:
 3. Push to the branch. The new build creates a fresh Preview from the clean base.
 
 `staging` and `staging-claude` were created before step 1. If their builds fail the same way, repeat step 2 for them.
+
+## Covers load slowly on a Preview
+Covers and sample pages are resized by the `IMAGES` binding. A Preview created before 2026-12-28 may not have it, and
+then serves the full-size files: nothing breaks, but pages load more slowly. Delete the branch's Preview and push
+again (step 2 and 3 above) to get the binding.

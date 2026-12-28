@@ -32,12 +32,26 @@ Whether a Book can be ordered: Pre-order (ordered now, sent after printing), On 
 _Avoid_: Status (that word means draft or published in the CMS), stock
 
 **Featured Book**:
-A Book the owner has chosen to show on the homepage.
+A Book the owner has chosen to lead the homepage. The other Books follow below it.
 _Avoid_: Highlight, pick, bestseller
 
 **Book Page**:
 The page for one Book, where a reader learns about it and places an Order.
 _Avoid_: Landing page, product page
+
+**Sample Page**:
+A real page of a Book that the owner supplies for readers to look at before ordering.
+_Avoid_: Excerpt, sneak peek
+
+**Preview**:
+The window where a reader turns a Book's Sample Pages, shown to readers as "Baca dulu". A Book with no Sample Pages
+has none.
+_Avoid_: Viewer, reader, demo
+
+**Mood**:
+The set of colours a Book wears across the Storefront, called "Page colours" in the EmDash admin. A Book without one
+follows its Category.
+_Avoid_: Theme, skin
 
 ### Buying
 
